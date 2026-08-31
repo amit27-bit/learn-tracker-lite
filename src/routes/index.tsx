@@ -4,7 +4,9 @@ import { Plus, RotateCcw } from "lucide-react";
 import { BarChart } from "@/components/attendance/BarChart";
 import { RingChart } from "@/components/attendance/RingChart";
 import { SubjectCard } from "@/components/attendance/SubjectCard";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+
 import { aggregate, totals, useAttendance } from "@/lib/attendance";
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
@@ -53,7 +55,7 @@ function Index() {
   const { held, total, percentage } = totals(overall);
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -68,7 +70,8 @@ function Index() {
               device.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <ThemeToggle />
             <Button variant="outline" className="rounded-none" onClick={resetAll}>
               <RotateCcw className="size-4" /> Reset all
             </Button>
@@ -82,7 +85,8 @@ function Index() {
           <h2 id="overview" className="sr-only">
             Overall attendance
           </h2>
-          <div className="grid gap-6 border border-border bg-card p-6 lg:grid-cols-[auto_1fr_1fr] lg:items-center">
+          <div className="panel grid gap-6 border border-border bg-card p-6 lg:grid-cols-[auto_1fr_1fr] lg:items-center">
+
             <div className="flex justify-center">
               <RingChart
                 size={200}
