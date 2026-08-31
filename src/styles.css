@@ -59,6 +59,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-present: var(--present);
+  --color-absent: var(--absent);
+  --color-awaiting: var(--awaiting);
+  --color-surface: var(--surface);
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -95,6 +101,10 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --present: oklch(0.72 0.16 158);
+  --absent: oklch(0.63 0.21 22);
+  --awaiting: oklch(0.78 0.15 78);
+  --surface: oklch(0.985 0.004 250);
 }
 
 .dark {
@@ -130,6 +140,10 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --present: oklch(0.75 0.16 158);
+  --absent: oklch(0.68 0.2 22);
+  --awaiting: oklch(0.82 0.15 78);
+  --surface: oklch(0.19 0.035 264);
 }
 
 @layer base {
@@ -140,5 +154,10 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
   }
 }

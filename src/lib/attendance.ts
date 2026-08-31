@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useState } from "react";
+
+export type Subject = {
+  id: string;
+  name: string;
+  present: number;
+  absent: number;
+  awaiting: number;
+};
+
+export type Category = "present" | "absent" | "awaiting";
+
+const STORAGE_KEY = "attendance.subjects.v1";
+
+const DEFAULT_NAMES = [
+  "Fundamentals of Programming",
+  "System and Web Basics",
+  "Mathematics in AI",
+  "Physics",
+  "Professional Communication",
+  "Problem Solving Programming",
+];
+
+export function makeDefaultSubjects(): Subject[] {
+  return DEFAULT_NAMES.map((name, i) => ({
+    id: `subject-${i + 1}`,
+    name,
+    present: 0,
+    absent: 0,
+    awaiting: 0,
+  }));
+}
+
+function isSubject(value: unknown): value is Subject {
+  const s = value as Subject;
+  return (
+    !!s &&
+    typeof s.id === "string" &&
+    typeof s.name === "string" &&
+    typeof s.present === "number" &&
+    typeof s.absent === "number" &&
+    typeof s.awaiting === "number"
+  );
+}
+
+export function totals(s: Subject) {
+  const held = s.present + s.absent;
+  const total = held + s.awaiting;
+  const percentage = held === 0 ? 0 : (s.present / held) * 100;
+  return { held, total, percentage };
+}
+
+export function aggregate(subjects: Subject[]): Subject {
+  return subjects.reduce<Subject>(
+    (acc, s) => ({
+      ...acc,
+      present: acc.present + s.present,
+      absent: acc.absent + s.absent,
+      awaiting: acc.awaiting + s.awaiting,
+    }),
+    { id: "all", name: "All subjects", present: 0, absent: 0, awaiting: 0 },
+  );
+}
+
+export function useAttendance() {
+  const [subjects, setSubjects] = useState<Subject[]>(makeDefaultSubjects);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(isSubject) && parsed.length > 0) {
+          setSubjects(parsed);
+        }
+      }
+    } catch {
+      /* ignore corrupted storage */
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [subjects, loaded]);
+
+  const adjust = useCallback((id: string, category: Category, delta: number) => {
+    setSubjects((prev) =>
+      prev.map((s) =>
+        s.id === id ? { ...s, [category]: Math.max(0, s[category] + delta) } : s,
+      ),
+    );
+  }, []);
+
+  const setCount = useCallback((id: string, category: Category, value: number) => {
+    setSubjects((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? { ...s, [category]: Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0 }
+          : s,
+      ),
+    );
+  }, []);
+
+  const rename = useCallback((id: string, name: string) => {
+    setSubjects((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)));
+  }, []);
+
+  const resetSubject = useCallback((id: string) => {
+    setSubjects((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, present: 0, absent: 0, awaiting: 0 } : s)),
+    );
+  }, []);
+
+  const addSubject = useCallback(() => {
+    setSubjects((prev) => [
+      ...prev,
+      {
+        id: `subject-${Date.now()}`,
+        name: "New subject",
+        present: 0,
+        absent: 0,
+        awaiting: 0,
+      },
+    ]);
+  }, []);
+
+  const removeSubject = useCallback((id: string) => {
+    setSubjects((prev) => prev.filter((s) => s.id !== id));
+  }, []);
+
+  const resetAll = useCallback(() => setSubjects(makeDefaultSubjects()), []);
+
+  return {
+    subjects,
+    loaded,
+    adjust,
+    setCount,
+    rename,
+    resetSubject,
+    addSubject,
+    removeSubject,
+    resetAll,
+  };
+}
