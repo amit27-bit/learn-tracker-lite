@@ -96,7 +96,7 @@ export function SubjectCard({
           {CATEGORIES.map(({ key, label, color, icon: Icon }) => (
             <div
               key={key}
-              className="flex items-center gap-2 border border-border bg-surface px-3 py-2"
+              className="flex items-center gap-2 border border-border bg-surface/70 px-3 py-2"
             >
               <span
                 className="inline-flex size-6 items-center justify-center"

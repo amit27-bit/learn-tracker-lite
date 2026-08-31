@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
 
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div className="border border-border bg-card p-4">
+    <div className="border border-border bg-surface/70 p-4">
       <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold tabular-nums" style={{ color }}>
         {value}
@@ -35,6 +35,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
     </div>
   );
 }
+
 
 function Index() {
   const {
