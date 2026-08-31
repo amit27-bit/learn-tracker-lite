@@ -31,7 +31,7 @@ export function SubjectCard({
   const { held, total, percentage } = totals(subject);
 
   return (
-    <article className="group relative flex flex-col gap-5 border border-border bg-card p-5 shadow-[0_1px_0_0_var(--color-border)] transition-colors hover:border-foreground/20 sm:p-6">
+    <article className="panel group relative flex flex-col gap-5 border border-border bg-card p-5 transition-colors hover:border-foreground/25 sm:p-6">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           {editing ? (
@@ -96,7 +96,7 @@ export function SubjectCard({
           {CATEGORIES.map(({ key, label, color, icon: Icon }) => (
             <div
               key={key}
-              className="flex items-center gap-2 border border-border bg-surface px-3 py-2"
+              className="flex items-center gap-2 border border-border bg-surface/70 px-3 py-2"
             >
               <span
                 className="inline-flex size-6 items-center justify-center"
