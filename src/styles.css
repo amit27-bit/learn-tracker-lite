@@ -105,7 +105,16 @@
   --absent: oklch(0.63 0.21 22);
   --awaiting: oklch(0.78 0.15 78);
   --surface: oklch(0.985 0.004 250);
+  --card: oklch(1 0 0 / 82%);
+  /* atmosphere */
+  --atmo-base: oklch(0.975 0.008 255);
+  --atmo-glow-1: oklch(0.72 0.09 265 / 22%);
+  --atmo-glow-2: oklch(0.8 0.09 200 / 18%);
+  --atmo-glow-3: oklch(0.85 0.08 60 / 16%);
+  --atmo-grid: oklch(0.55 0.04 265 / 10%);
+  --atmo-vignette: oklch(0.35 0.05 265 / 8%);
 }
+
 
 .dark {
   --background: oklch(0.129 0.042 264.695);
