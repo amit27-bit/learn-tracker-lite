@@ -1,0 +1,140 @@
+import { Check, Minus, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
+import { useState } from "react";
+
+import { RingChart } from "./RingChart";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { totals, type Category, type Subject } from "@/lib/attendance";
+
+const CATEGORIES: { key: Category; label: string; color: string; icon: typeof Check }[] = [
+  { key: "present", label: "Present", color: "var(--color-present)", icon: Check },
+  { key: "absent", label: "Absent", color: "var(--color-absent)", icon: X },
+  { key: "awaiting", label: "Awaiting", color: "var(--color-awaiting)", icon: Clock },
+];
+
+export function SubjectCard({
+  subject,
+  onAdjust,
+  onSet,
+  onRename,
+  onReset,
+  onRemove,
+}: {
+  subject: Subject;
+  onAdjust: (id: string, category: Category, delta: number) => void;
+  onSet: (id: string, category: Category, value: number) => void;
+  onRename: (id: string, name: string) => void;
+  onReset: (id: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const { held, total, percentage } = totals(subject);
+
+  return (
+    <article className="group relative flex flex-col gap-5 border border-border bg-card p-5 shadow-[0_1px_0_0_var(--color-border)] transition-colors hover:border-foreground/20 sm:p-6">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          {editing ? (
+            <Input
+              autoFocus
+              value={subject.name}
+              onChange={(e) => onRename(subject.id, e.target.value)}
+              onBlur={() => setEditing(false)}
+              onKeyDown={(e) => e.key === "Enter" && setEditing(false)}
+              className="rounded-none font-display text-base"
+              aria-label="Subject name"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="text-left font-display text-lg leading-tight font-semibold text-foreground underline-offset-4 hover:underline"
+            >
+              {subject.name || "Untitled subject"}
+            </button>
+          )}
+          <p className="mt-1 text-xs tracking-[0.14em] text-muted-foreground uppercase">
+            {held} held · {total} scheduled
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-1 opacity-60 transition-opacity group-hover:opacity-100">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-none"
+            aria-label={`Reset ${subject.name}`}
+            onClick={() => onReset(subject.id)}
+          >
+            <RotateCcw className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-none text-destructive"
+            aria-label={`Delete ${subject.name}`}
+            onClick={() => onRemove(subject.id)}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        </div>
+      </header>
+
+      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+        <RingChart
+          size={148}
+          thickness={16}
+          centerLabel={held === 0 ? "—" : `${Math.round(percentage)}%`}
+          centerSub="ATTENDED"
+          slices={[
+            { value: subject.present, color: "var(--color-present)", label: "Present" },
+            { value: subject.absent, color: "var(--color-absent)", label: "Absent" },
+            { value: subject.awaiting, color: "var(--color-awaiting)", label: "Awaiting" },
+          ]}
+        />
+
+        <div className="w-full flex-1 space-y-2">
+          {CATEGORIES.map(({ key, label, color, icon: Icon }) => (
+            <div
+              key={key}
+              className="flex items-center gap-2 border border-border bg-surface px-3 py-2"
+            >
+              <span
+                className="inline-flex size-6 items-center justify-center"
+                style={{ backgroundColor: color }}
+                aria-hidden
+              >
+                <Icon className="size-3.5 text-background" />
+              </span>
+              <span className="flex-1 text-sm font-medium">{label}</span>
+              <Button
+                variant="outline"
+                size="icon"
+                className="size-7 rounded-none"
+                aria-label={`Decrease ${label} for ${subject.name}`}
+                onClick={() => onAdjust(subject.id, key, -1)}
+              >
+                <Minus className="size-3.5" />
+              </Button>
+              <Input
+                inputMode="numeric"
+                value={subject[key]}
+                onChange={(e) => onSet(subject.id, key, parseInt(e.target.value || "0", 10))}
+                className="h-7 w-14 rounded-none px-1 text-center font-display tabular-nums"
+                aria-label={`${label} count for ${subject.name}`}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                className="size-7 rounded-none"
+                aria-label={`Increase ${label} for ${subject.name}`}
+                onClick={() => onAdjust(subject.id, key, 1)}
+              >
+                <Plus className="size-3.5" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
