@@ -18,7 +18,7 @@ export function BarChart({ data }: { data: BarDatum[] }) {
                   d.value >= 75
                     ? "var(--color-present)"
                     : d.value >= 60
-                      ? "var(--color-awaiting)"
+                      ? "var(--color-warning)"
                       : "var(--color-absent)",
               }}
             />

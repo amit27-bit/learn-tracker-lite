@@ -61,7 +61,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-present: var(--present);
   --color-absent: var(--absent);
-  --color-awaiting: var(--awaiting);
+  --color-warning: var(--warning);
   --color-surface: var(--surface);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -103,7 +103,7 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
   --present: oklch(0.72 0.16 158);
   --absent: oklch(0.63 0.21 22);
-  --awaiting: oklch(0.78 0.15 78);
+  --warning: oklch(0.78 0.15 78);
   --surface: oklch(0.985 0.004 250);
   --card: oklch(1 0 0 / 82%);
   /* atmosphere */
@@ -154,7 +154,7 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
   --present: oklch(0.75 0.16 158);
   --absent: oklch(0.68 0.2 22);
-  --awaiting: oklch(0.82 0.15 78);
+  --warning: oklch(0.82 0.15 78);
   --surface: oklch(0.19 0.035 264);
   --card: oklch(0.22 0.042 265 / 78%);
   /* atmosphere */

@@ -11,7 +11,7 @@ import { aggregate, totals, useAttendance } from "@/lib/attendance";
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
 const DESCRIPTION =
-  "Track present, absent and awaiting classes for each subject, with live totals, attendance percentage and geometric charts.";
+  "Track present and absent classes for each subject, with live totals, attendance percentage and geometric charts.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -54,7 +54,7 @@ function Index() {
   } = useAttendance();
 
   const overall = aggregate(subjects);
-  const { held, total, percentage } = totals(overall);
+  const { held, percentage } = totals(overall);
 
   return (
     <main className="min-h-screen">
@@ -68,8 +68,7 @@ function Index() {
               Attendance Tracker
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present, absent or awaiting. Everything saves automatically on this
-              device.
+              Log every class as present or absent. Everything saves automatically on this device.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -98,19 +97,13 @@ function Index() {
                 slices={[
                   { value: overall.present, color: "var(--color-present)", label: "Present" },
                   { value: overall.absent, color: "var(--color-absent)", label: "Absent" },
-                  { value: overall.awaiting, color: "var(--color-awaiting)", label: "Awaiting" },
                 ]}
               />
             </div>
             <div className="grid grid-cols-2 gap-3 self-center">
               <Stat label="Present" value={String(overall.present)} color="var(--color-present)" />
               <Stat label="Absent" value={String(overall.absent)} color="var(--color-absent)" />
-              <Stat
-                label="Awaiting"
-                value={String(overall.awaiting)}
-                color="var(--color-awaiting)"
-              />
-              <Stat label="Classes held" value={`${held} / ${total}`} />
+              <Stat label="Classes held" value={String(held)} />
             </div>
             <div className="self-center">
               <p className="mb-4 text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
