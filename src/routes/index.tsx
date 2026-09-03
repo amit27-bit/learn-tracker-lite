@@ -141,6 +141,7 @@ function Index() {
                 onReset={resetSubject}
                 onRemove={removeSubject}
                 onRemoveLog={removeLog}
+                onEditLog={setLogDate}
               />
             ))}
           </div>
