@@ -95,7 +95,7 @@ export function aggregate(subjects: Subject[]): Subject {
       absent: acc.absent + s.absent,
       awaiting: acc.awaiting + s.awaiting,
     }),
-    { id: "all", name: "All subjects", present: 0, absent: 0, awaiting: 0 },
+    { id: "all", name: "All subjects", present: 0, absent: 0, awaiting: 0, logs: [] },
   );
 }
 
