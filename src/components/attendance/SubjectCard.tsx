@@ -41,6 +41,7 @@ export function SubjectCard({
   onReset,
   onRemove,
   onRemoveLog,
+  onEditLog,
 }: {
   subject: Subject;
   onAdjust: (id: string, category: Category, delta: number) => void;
@@ -49,9 +50,11 @@ export function SubjectCard({
   onReset: (id: string) => void;
   onRemove: (id: string) => void;
   onRemoveLog: (id: string, logId: string) => void;
+  onEditLog: (id: string, logId: string, at: number) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
+  const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const { held, total, percentage } = totals(subject);
 
   return (
