@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 
+export type LogEntry = {
+  id: string;
+  category: Category;
+  at: number;
+};
+
 export type Subject = {
   id: string;
   name: string;
   present: number;
   absent: number;
   awaiting: number;
+  logs: LogEntry[];
 };
 
 export type Category = "present" | "absent" | "awaiting";
@@ -28,6 +35,7 @@ export function makeDefaultSubjects(): Subject[] {
     present: 0,
     absent: 0,
     awaiting: 0,
+    logs: [],
   }));
 }
 
@@ -41,6 +49,35 @@ function isSubject(value: unknown): value is Subject {
     typeof s.absent === "number" &&
     typeof s.awaiting === "number"
   );
+}
+
+function makeLog(category: Category): LogEntry {
+  return {
+    id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    category,
+    at: Date.now(),
+  };
+}
+
+/** Keeps the log list consistent with a category's count. */
+function syncLogs(logs: LogEntry[], category: Category, count: number): LogEntry[] {
+  const current = logs.filter((l) => l.category === category);
+  if (current.length === count) return logs;
+  if (current.length > count) {
+    const removeIds = new Set(current.slice(count).map((l) => l.id));
+    return logs.filter((l) => !removeIds.has(l.id));
+  }
+  const additions = Array.from({ length: count - current.length }, () => makeLog(category));
+  return [...logs, ...additions];
+}
+
+function normalize(s: Subject): Subject {
+  const logs = Array.isArray(s.logs) ? s.logs.filter((l) => !!l && typeof l.id === "string") : [];
+  let next = logs;
+  (["present", "absent", "awaiting"] as Category[]).forEach((c) => {
+    next = syncLogs(next, c, s[c]);
+  });
+  return { ...s, logs: next };
 }
 
 export function totals(s: Subject) {
@@ -58,7 +95,7 @@ export function aggregate(subjects: Subject[]): Subject {
       absent: acc.absent + s.absent,
       awaiting: acc.awaiting + s.awaiting,
     }),
-    { id: "all", name: "All subjects", present: 0, absent: 0, awaiting: 0 },
+    { id: "all", name: "All subjects", present: 0, absent: 0, awaiting: 0, logs: [] },
   );
 }
 
@@ -72,7 +109,7 @@ export function useAttendance() {
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.every(isSubject) && parsed.length > 0) {
-          setSubjects(parsed);
+          setSubjects(parsed.map(normalize));
         }
       }
     } catch {
@@ -93,7 +130,12 @@ export function useAttendance() {
   const adjust = useCallback((id: string, category: Category, delta: number) => {
     setSubjects((prev) =>
       prev.map((s) =>
-        s.id === id ? { ...s, [category]: Math.max(0, s[category] + delta) } : s,
+        s.id === id
+          ? (() => {
+              const value = Math.max(0, s[category] + delta);
+              return { ...s, [category]: value, logs: syncLogs(s.logs, category, value) };
+            })()
+          : s,
       ),
     );
   }, []);
@@ -102,7 +144,10 @@ export function useAttendance() {
     setSubjects((prev) =>
       prev.map((s) =>
         s.id === id
-          ? { ...s, [category]: Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0 }
+          ? (() => {
+              const next = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+              return { ...s, [category]: next, logs: syncLogs(s.logs, category, next) };
+            })()
           : s,
       ),
     );
@@ -114,7 +159,9 @@ export function useAttendance() {
 
   const resetSubject = useCallback((id: string) => {
     setSubjects((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, present: 0, absent: 0, awaiting: 0 } : s)),
+      prev.map((s) =>
+        s.id === id ? { ...s, present: 0, absent: 0, awaiting: 0, logs: [] } : s,
+      ),
     );
   }, []);
 
@@ -127,12 +174,28 @@ export function useAttendance() {
         present: 0,
         absent: 0,
         awaiting: 0,
+        logs: [],
       },
     ]);
   }, []);
 
   const removeSubject = useCallback((id: string) => {
     setSubjects((prev) => prev.filter((s) => s.id !== id));
+  }, []);
+
+  const removeLog = useCallback((id: string, logId: string) => {
+    setSubjects((prev) =>
+      prev.map((s) => {
+        if (s.id !== id) return s;
+        const entry = s.logs.find((l) => l.id === logId);
+        if (!entry) return s;
+        return {
+          ...s,
+          [entry.category]: Math.max(0, s[entry.category] - 1),
+          logs: s.logs.filter((l) => l.id !== logId),
+        };
+      }),
+    );
   }, []);
 
   const resetAll = useCallback(() => setSubjects(makeDefaultSubjects()), []);
@@ -146,6 +209,7 @@ export function useAttendance() {
     resetSubject,
     addSubject,
     removeSubject,
+    removeLog,
     resetAll,
   };
 }
