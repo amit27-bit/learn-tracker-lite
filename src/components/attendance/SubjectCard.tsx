@@ -9,7 +9,6 @@ import { totals, type Category, type Subject } from "@/lib/attendance";
 const CATEGORY_META: Record<Category, { label: string; color: string }> = {
   present: { label: "Present", color: "var(--color-present)" },
   absent: { label: "Absent", color: "var(--color-absent)" },
-  awaiting: { label: "Awaiting", color: "var(--color-awaiting)" },
 };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -30,7 +29,6 @@ function toLocalInputValue(at: number): string {
 const CATEGORIES: { key: Category; label: string; color: string; icon: typeof Check }[] = [
   { key: "present", label: "Present", color: "var(--color-present)", icon: Check },
   { key: "absent", label: "Absent", color: "var(--color-absent)", icon: X },
-  { key: "awaiting", label: "Awaiting", color: "var(--color-awaiting)", icon: Clock },
 ];
 
 export function SubjectCard({
