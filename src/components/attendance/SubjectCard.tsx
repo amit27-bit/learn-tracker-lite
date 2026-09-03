@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Minus, Pencil, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
+import { Check, ChevronDown, Minus, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import { RingChart } from "./RingChart";
@@ -53,7 +53,7 @@ export function SubjectCard({
   const [editing, setEditing] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
   const [editingLogId, setEditingLogId] = useState<string | null>(null);
-  const { held, total, percentage } = totals(subject);
+  const { held, percentage } = totals(subject);
 
   return (
     <article className="panel group relative flex flex-col gap-5 border border-border bg-card p-5 transition-colors hover:border-foreground/25 sm:p-6">
@@ -79,7 +79,7 @@ export function SubjectCard({
             </button>
           )}
           <p className="mt-1 text-xs tracking-[0.14em] text-muted-foreground uppercase">
-            {held} held · {total} scheduled
+            {held} classes held
           </p>
         </div>
         <div className="flex shrink-0 gap-1 opacity-60 transition-opacity group-hover:opacity-100">
@@ -113,7 +113,6 @@ export function SubjectCard({
           slices={[
             { value: subject.present, color: "var(--color-present)", label: "Present" },
             { value: subject.absent, color: "var(--color-absent)", label: "Absent" },
-            { value: subject.awaiting, color: "var(--color-awaiting)", label: "Awaiting" },
           ]}
         />
 
