@@ -11,13 +11,12 @@ export type Subject = {
   name: string;
   present: number;
   absent: number;
-  awaiting: number;
   logs: LogEntry[];
 };
 
-export type Category = "present" | "absent" | "awaiting";
+export type Category = "present" | "absent";
 
-const STORAGE_KEY = "attendance.subjects.v1";
+const STORAGE_KEY = "attendance.subjects.v2";
 
 const DEFAULT_NAMES = [
   "Fundamentals of Programming",
@@ -34,7 +33,6 @@ export function makeDefaultSubjects(): Subject[] {
     name,
     present: 0,
     absent: 0,
-    awaiting: 0,
     logs: [],
   }));
 }
@@ -46,8 +44,7 @@ function isSubject(value: unknown): value is Subject {
     typeof s.id === "string" &&
     typeof s.name === "string" &&
     typeof s.present === "number" &&
-    typeof s.absent === "number" &&
-    typeof s.awaiting === "number"
+    typeof s.absent === "number"
   );
 }
 
@@ -72,9 +69,11 @@ function syncLogs(logs: LogEntry[], category: Category, count: number): LogEntry
 }
 
 function normalize(s: Subject): Subject {
-  const logs = Array.isArray(s.logs) ? s.logs.filter((l) => !!l && typeof l.id === "string") : [];
+  const logs = Array.isArray(s.logs)
+    ? s.logs.filter((l) => !!l && typeof l.id === "string" && l.category !== "awaiting")
+    : [];
   let next = logs;
-  (["present", "absent", "awaiting"] as Category[]).forEach((c) => {
+  (["present", "absent"] as Category[]).forEach((c) => {
     next = syncLogs(next, c, s[c]);
   });
   return { ...s, logs: next };
@@ -82,9 +81,8 @@ function normalize(s: Subject): Subject {
 
 export function totals(s: Subject) {
   const held = s.present + s.absent;
-  const total = held + s.awaiting;
   const percentage = held === 0 ? 0 : (s.present / held) * 100;
-  return { held, total, percentage };
+  return { held, percentage };
 }
 
 export function aggregate(subjects: Subject[]): Subject {
@@ -93,9 +91,8 @@ export function aggregate(subjects: Subject[]): Subject {
       ...acc,
       present: acc.present + s.present,
       absent: acc.absent + s.absent,
-      awaiting: acc.awaiting + s.awaiting,
     }),
-    { id: "all", name: "All subjects", present: 0, absent: 0, awaiting: 0, logs: [] },
+    { id: "all", name: "All subjects", present: 0, absent: 0, logs: [] },
   );
 }
 
@@ -159,9 +156,7 @@ export function useAttendance() {
 
   const resetSubject = useCallback((id: string) => {
     setSubjects((prev) =>
-      prev.map((s) =>
-        s.id === id ? { ...s, present: 0, absent: 0, awaiting: 0, logs: [] } : s,
-      ),
+      prev.map((s) => (s.id === id ? { ...s, present: 0, absent: 0, logs: [] } : s)),
     );
   }, []);
 
@@ -173,7 +168,6 @@ export function useAttendance() {
         name: "New subject",
         present: 0,
         absent: 0,
-        awaiting: 0,
         logs: [],
       },
     ]);
