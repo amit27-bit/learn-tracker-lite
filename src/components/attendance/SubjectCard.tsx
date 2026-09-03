@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Minus, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
+import { Check, ChevronDown, Minus, Pencil, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
 import { useState } from "react";
 
 import { RingChart } from "./RingChart";
@@ -12,12 +12,20 @@ const CATEGORY_META: Record<Category, { label: string; color: string }> = {
   awaiting: { label: "Awaiting", color: "var(--color-awaiting)" },
 };
 
-const timeFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
+const timeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
   hour: "numeric",
   minute: "2-digit",
 });
+
+/** Formats a timestamp for a datetime-local input value. */
+function toLocalInputValue(at: number): string {
+  const d = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 const CATEGORIES: { key: Category; label: string; color: string; icon: typeof Check }[] = [
   { key: "present", label: "Present", color: "var(--color-present)", icon: Check },
