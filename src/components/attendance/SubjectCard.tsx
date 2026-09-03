@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Minus, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
+import { Check, ChevronDown, Minus, Pencil, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
 import { useState } from "react";
 
 import { RingChart } from "./RingChart";
@@ -12,12 +12,20 @@ const CATEGORY_META: Record<Category, { label: string; color: string }> = {
   awaiting: { label: "Awaiting", color: "var(--color-awaiting)" },
 };
 
-const timeFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
+const timeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
   hour: "numeric",
   minute: "2-digit",
 });
+
+/** Formats a timestamp for a datetime-local input value. */
+function toLocalInputValue(at: number): string {
+  const d = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 const CATEGORIES: { key: Category; label: string; color: string; icon: typeof Check }[] = [
   { key: "present", label: "Present", color: "var(--color-present)", icon: Check },
@@ -33,6 +41,7 @@ export function SubjectCard({
   onReset,
   onRemove,
   onRemoveLog,
+  onEditLog,
 }: {
   subject: Subject;
   onAdjust: (id: string, category: Category, delta: number) => void;
@@ -41,9 +50,11 @@ export function SubjectCard({
   onReset: (id: string) => void;
   onRemove: (id: string) => void;
   onRemoveLog: (id: string, logId: string) => void;
+  onEditLog: (id: string, logId: string, at: number) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
+  const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const { held, total, percentage } = totals(subject);
 
   return (
@@ -186,9 +197,32 @@ export function SubjectCard({
                   <span className="text-sm font-medium">
                     {CATEGORY_META[log.category].label}
                   </span>
-                  <span className="flex-1 truncate text-right text-xs tabular-nums text-muted-foreground">
-                    {timeFormat.format(new Date(log.at))}
-                  </span>
+                  {editingLogId === log.id ? (
+                    <Input
+                      type="datetime-local"
+                      autoFocus
+                      defaultValue={toLocalInputValue(log.at)}
+                      onChange={(e) => {
+                        const t = new Date(e.target.value).getTime();
+                        if (Number.isFinite(t)) onEditLog(subject.id, log.id, t);
+                      }}
+                      onBlur={() => setEditingLogId(null)}
+                      onKeyDown={(e) => e.key === "Enter" && setEditingLogId(null)}
+                      className="h-6 w-40 rounded-none px-1 text-right text-xs tabular-nums"
+                      aria-label={`Edit date for ${CATEGORY_META[log.category].label} entry in ${subject.name}`}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEditingLogId(log.id)}
+                      title="Edit date"
+                      className="flex flex-1 items-center justify-end gap-1.5 truncate text-right text-xs tabular-nums text-muted-foreground transition-colors hover:text-foreground"
+                      aria-label={`Edit date, currently ${timeFormat.format(new Date(log.at))}`}
+                    >
+                      {timeFormat.format(new Date(log.at))}
+                      <Pencil className="size-3 opacity-50" aria-hidden />
+                    </button>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"

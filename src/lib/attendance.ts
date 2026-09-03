@@ -198,6 +198,17 @@ export function useAttendance() {
     );
   }, []);
 
+  const setLogDate = useCallback((id: string, logId: string, at: number) => {
+    if (!Number.isFinite(at) || at <= 0) return;
+    setSubjects((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? { ...s, logs: s.logs.map((l) => (l.id === logId ? { ...l, at } : l)) }
+          : s,
+      ),
+    );
+  }, []);
+
   const resetAll = useCallback(() => setSubjects(makeDefaultSubjects()), []);
 
   return {
@@ -210,6 +221,7 @@ export function useAttendance() {
     addSubject,
     removeSubject,
     removeLog,
+    setLogDate,
     resetAll,
   };
 }
