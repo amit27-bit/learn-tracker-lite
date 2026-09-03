@@ -1,10 +1,23 @@
-import { Check, Minus, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
+import { Check, ChevronDown, Minus, Plus, RotateCcw, Trash2, X, Clock } from "lucide-react";
 import { useState } from "react";
 
 import { RingChart } from "./RingChart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { totals, type Category, type Subject } from "@/lib/attendance";
+
+const CATEGORY_META: Record<Category, { label: string; color: string }> = {
+  present: { label: "Present", color: "var(--color-present)" },
+  absent: { label: "Absent", color: "var(--color-absent)" },
+  awaiting: { label: "Awaiting", color: "var(--color-awaiting)" },
+};
+
+const timeFormat = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 const CATEGORIES: { key: Category; label: string; color: string; icon: typeof Check }[] = [
   { key: "present", label: "Present", color: "var(--color-present)", icon: Check },
@@ -19,6 +32,7 @@ export function SubjectCard({
   onRename,
   onReset,
   onRemove,
+  onRemoveLog,
 }: {
   subject: Subject;
   onAdjust: (id: string, category: Category, delta: number) => void;
@@ -26,8 +40,10 @@ export function SubjectCard({
   onRename: (id: string, name: string) => void;
   onReset: (id: string) => void;
   onRemove: (id: string) => void;
+  onRemoveLog: (id: string, logId: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const [showLogs, setShowLogs] = useState(false);
   const { held, total, percentage } = totals(subject);
 
   return (
@@ -134,6 +150,58 @@ export function SubjectCard({
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <button
+          type="button"
+          onClick={() => setShowLogs((v) => !v)}
+          aria-expanded={showLogs}
+          className="flex w-full items-center justify-between gap-2 text-xs tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+        >
+          <span>Activity log · {subject.logs.length}</span>
+          <ChevronDown
+            className={`size-4 transition-transform ${showLogs ? "rotate-180" : ""}`}
+            aria-hidden
+          />
+        </button>
+
+        {showLogs && (
+          <ul className="mt-3 max-h-56 space-y-1.5 overflow-y-auto pr-1">
+            {subject.logs.length === 0 && (
+              <li className="text-sm text-muted-foreground">No entries yet.</li>
+            )}
+            {[...subject.logs]
+              .sort((a, b) => b.at - a.at)
+              .map((log) => (
+                <li
+                  key={log.id}
+                  className="flex items-center gap-2 border border-border bg-surface/70 px-3 py-1.5"
+                >
+                  <span
+                    className="size-2.5 shrink-0"
+                    style={{ backgroundColor: CATEGORY_META[log.category].color }}
+                    aria-hidden
+                  />
+                  <span className="text-sm font-medium">
+                    {CATEGORY_META[log.category].label}
+                  </span>
+                  <span className="flex-1 truncate text-right text-xs tabular-nums text-muted-foreground">
+                    {timeFormat.format(new Date(log.at))}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-6 shrink-0 rounded-none text-destructive"
+                    aria-label={`Delete ${CATEGORY_META[log.category].label} entry for ${subject.name}`}
+                    onClick={() => onRemoveLog(subject.id, log.id)}
+                  >
+                    <X className="size-3.5" />
+                  </Button>
+                </li>
+              ))}
+          </ul>
+        )}
       </div>
     </article>
   );

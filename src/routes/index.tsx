@@ -48,6 +48,7 @@ function Index() {
     resetSubject,
     addSubject,
     removeSubject,
+    removeLog,
     resetAll,
   } = useAttendance();
 
@@ -138,6 +139,7 @@ function Index() {
                 onRename={rename}
                 onReset={resetSubject}
                 onRemove={removeSubject}
+                onRemoveLog={removeLog}
               />
             ))}
           </div>
