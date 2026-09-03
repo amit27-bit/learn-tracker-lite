@@ -70,7 +70,10 @@ function syncLogs(logs: LogEntry[], category: Category, count: number): LogEntry
 
 function normalize(s: Subject): Subject {
   const logs = Array.isArray(s.logs)
-    ? s.logs.filter((l) => !!l && typeof l.id === "string" && l.category !== "awaiting")
+    ? s.logs.filter(
+        (l): l is LogEntry =>
+          !!l && typeof l.id === "string" && (l.category === "present" || l.category === "absent"),
+      )
     : [];
   let next = logs;
   (["present", "absent"] as Category[]).forEach((c) => {

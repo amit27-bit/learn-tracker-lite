@@ -11,7 +11,7 @@ import { aggregate, totals, useAttendance } from "@/lib/attendance";
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
 const DESCRIPTION =
-  "Track present, absent and awaiting classes for each subject, with live totals, attendance percentage and geometric charts.";
+  "Track present and absent classes for each subject, with live totals, attendance percentage and geometric charts.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -68,8 +68,7 @@ function Index() {
               Attendance Tracker
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present, absent or awaiting. Everything saves automatically on this
-              device.
+              Log every class as present or absent. Everything saves automatically on this device.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
