@@ -197,9 +197,32 @@ export function SubjectCard({
                   <span className="text-sm font-medium">
                     {CATEGORY_META[log.category].label}
                   </span>
-                  <span className="flex-1 truncate text-right text-xs tabular-nums text-muted-foreground">
-                    {timeFormat.format(new Date(log.at))}
-                  </span>
+                  {editingLogId === log.id ? (
+                    <Input
+                      type="datetime-local"
+                      autoFocus
+                      defaultValue={toLocalInputValue(log.at)}
+                      onChange={(e) => {
+                        const t = new Date(e.target.value).getTime();
+                        if (Number.isFinite(t)) onEditLog(subject.id, log.id, t);
+                      }}
+                      onBlur={() => setEditingLogId(null)}
+                      onKeyDown={(e) => e.key === "Enter" && setEditingLogId(null)}
+                      className="h-6 w-40 rounded-none px-1 text-right text-xs tabular-nums"
+                      aria-label={`Edit date for ${CATEGORY_META[log.category].label} entry in ${subject.name}`}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEditingLogId(log.id)}
+                      title="Edit date"
+                      className="flex flex-1 items-center justify-end gap-1.5 truncate text-right text-xs tabular-nums text-muted-foreground transition-colors hover:text-foreground"
+                      aria-label={`Edit date, currently ${timeFormat.format(new Date(log.at))}`}
+                    >
+                      {timeFormat.format(new Date(log.at))}
+                      <Pencil className="size-3 opacity-50" aria-hidden />
+                    </button>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"

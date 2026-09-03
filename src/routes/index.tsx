@@ -49,6 +49,7 @@ function Index() {
     addSubject,
     removeSubject,
     removeLog,
+    setLogDate,
     resetAll,
   } = useAttendance();
 
