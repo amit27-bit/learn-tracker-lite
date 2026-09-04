@@ -119,7 +119,26 @@ function AuthPage() {
           Your saved attendance stays private to your account and survives republishing.
         </p>
 
-        <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+        <div className="mt-6 space-y-3">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full rounded-none"
+            disabled={busy}
+            onClick={onGoogle}
+          >
+            <GoogleIcon className="size-4" /> Continue with Google
+          </Button>
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-border" />
+            <span className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+              or
+            </span>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+        </div>
+
+        <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
