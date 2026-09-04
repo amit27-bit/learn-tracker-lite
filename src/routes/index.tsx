@@ -50,6 +50,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
 function Index() {
   const {
     subjects,
+    loaded,
     adjust,
     setCount,
     rename,
@@ -59,10 +60,53 @@ function Index() {
     removeLog,
     setLogDate,
     resetAll,
+    replaceAll,
   } = useAttendance();
+
+  const { user } = useSession();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const load = useServerFn(loadAttendance);
+  const save = useServerFn(saveAttendance);
+  const [saving, setSaving] = useState(false);
+  const pulledFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!user || !loaded || pulledFor.current === user.id) return;
+    pulledFor.current = user.id;
+    load()
+      .then((res) => {
+        if (res?.subjects && res.subjects.length > 0) {
+          replaceAll(res.subjects);
+          toast.success("Loaded your saved attendance.");
+        }
+      })
+      .catch(() => toast.error("Could not load your saved attendance."));
+  }, [user, loaded, load, replaceAll]);
+
+  async function onSave() {
+    setSaving(true);
+    try {
+      await save({ data: { subjects } });
+      toast.success("Attendance saved to your account.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    pulledFor.current = null;
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
 
   const overall = aggregate(subjects);
   const { held, percentage } = totals(overall);
+
 
   return (
     <main className="min-h-screen">
