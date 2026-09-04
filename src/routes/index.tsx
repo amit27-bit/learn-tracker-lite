@@ -1,13 +1,21 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Plus, RotateCcw } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { Cloud, LogOut, Plus, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { BarChart } from "@/components/attendance/BarChart";
 import { RingChart } from "@/components/attendance/RingChart";
 import { SubjectCard } from "@/components/attendance/SubjectCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/hooks/useSession";
+import { supabase } from "@/integrations/supabase/client";
+import { loadAttendance, saveAttendance } from "@/lib/attendance-cloud.functions";
 
 import { aggregate, totals, useAttendance } from "@/lib/attendance";
+
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
 const DESCRIPTION =
