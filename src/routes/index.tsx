@@ -68,19 +68,37 @@ function Index() {
               Attendance Tracker
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present or absent. Everything saves automatically on this device.
+              Log every class as present or absent. Saved to this device, and to your account when
+              you press Save.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <ThemeToggle />
+            {user ? (
+              <>
+                <Button className="rounded-none" onClick={onSave} disabled={saving}>
+                  <Cloud className="size-4" /> {saving ? "Saving…" : "Save to cloud"}
+                </Button>
+                <Button variant="outline" className="rounded-none" onClick={onSignOut}>
+                  <LogOut className="size-4" /> Sign out
+                </Button>
+              </>
+            ) : (
+              <Button asChild className="rounded-none">
+                <Link to="/auth">
+                  <Cloud className="size-4" /> Sign in to save
+                </Link>
+              </Button>
+            )}
             <Button variant="outline" className="rounded-none" onClick={resetAll}>
               <RotateCcw className="size-4" /> Reset all
             </Button>
-            <Button className="rounded-none" onClick={addSubject}>
+            <Button variant="outline" className="rounded-none" onClick={addSubject}>
               <Plus className="size-4" /> Add subject
             </Button>
           </div>
         </header>
+
 
         <section aria-labelledby="overview" className="py-8">
           <h2 id="overview" className="sr-only">
