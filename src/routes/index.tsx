@@ -1,13 +1,21 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Plus, RotateCcw } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { Cloud, LogOut, Plus, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { BarChart } from "@/components/attendance/BarChart";
 import { RingChart } from "@/components/attendance/RingChart";
 import { SubjectCard } from "@/components/attendance/SubjectCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/hooks/useSession";
+import { supabase } from "@/integrations/supabase/client";
+import { loadAttendance, saveAttendance } from "@/lib/attendance-cloud.functions";
 
 import { aggregate, totals, useAttendance } from "@/lib/attendance";
+
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
 const DESCRIPTION =
@@ -42,6 +50,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
 function Index() {
   const {
     subjects,
+    loaded,
     adjust,
     setCount,
     rename,
@@ -51,10 +60,53 @@ function Index() {
     removeLog,
     setLogDate,
     resetAll,
+    replaceAll,
   } = useAttendance();
+
+  const { user } = useSession();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const load = useServerFn(loadAttendance);
+  const save = useServerFn(saveAttendance);
+  const [saving, setSaving] = useState(false);
+  const pulledFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!user || !loaded || pulledFor.current === user.id) return;
+    pulledFor.current = user.id;
+    load()
+      .then((res) => {
+        if (res?.subjects && res.subjects.length > 0) {
+          replaceAll(res.subjects);
+          toast.success("Loaded your saved attendance.");
+        }
+      })
+      .catch(() => toast.error("Could not load your saved attendance."));
+  }, [user, loaded, load, replaceAll]);
+
+  async function onSave() {
+    setSaving(true);
+    try {
+      await save({ data: { subjects } });
+      toast.success("Attendance saved to your account.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    pulledFor.current = null;
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
 
   const overall = aggregate(subjects);
   const { held, percentage } = totals(overall);
+
 
   return (
     <main className="min-h-screen">
@@ -68,19 +120,37 @@ function Index() {
               Attendance Tracker
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present or absent. Everything saves automatically on this device.
+              Log every class as present or absent. Saved to this device, and to your account when
+              you press Save.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <ThemeToggle />
+            {user ? (
+              <>
+                <Button className="rounded-none" onClick={onSave} disabled={saving}>
+                  <Cloud className="size-4" /> {saving ? "Saving…" : "Save to cloud"}
+                </Button>
+                <Button variant="outline" className="rounded-none" onClick={onSignOut}>
+                  <LogOut className="size-4" /> Sign out
+                </Button>
+              </>
+            ) : (
+              <Button asChild className="rounded-none">
+                <Link to="/auth">
+                  <Cloud className="size-4" /> Sign in to save
+                </Link>
+              </Button>
+            )}
             <Button variant="outline" className="rounded-none" onClick={resetAll}>
               <RotateCcw className="size-4" /> Reset all
             </Button>
-            <Button className="rounded-none" onClick={addSubject}>
+            <Button variant="outline" className="rounded-none" onClick={addSubject}>
               <Plus className="size-4" /> Add subject
             </Button>
           </div>
         </header>
+
 
         <section aria-labelledby="overview" className="py-8">
           <h2 id="overview" className="sr-only">

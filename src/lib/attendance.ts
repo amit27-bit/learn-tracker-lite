@@ -208,6 +208,11 @@ export function useAttendance() {
 
   const resetAll = useCallback(() => setSubjects(makeDefaultSubjects()), []);
 
+  const replaceAll = useCallback((next: Subject[]) => {
+    if (!Array.isArray(next) || !next.every(isSubject)) return;
+    setSubjects(next.map(normalize));
+  }, []);
+
   return {
     subjects,
     loaded,
@@ -220,5 +225,7 @@ export function useAttendance() {
     removeLog,
     setLogDate,
     resetAll,
+    replaceAll,
   };
 }
+
