@@ -50,6 +50,10 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
 function Index() {
   const {
     subjects,
+    semester,
+    setSemester,
+    exportBundles,
+    importBundles,
     loaded,
     adjust,
     setCount,
