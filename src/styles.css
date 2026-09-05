@@ -200,8 +200,8 @@
       /* theme-tinted veil keeps the nebula subtle and content readable */
       linear-gradient(180deg, var(--space-veil), var(--space-veil-deep)),
       image-set(
-        url("/__l5e/assets-v1/a6fbb776-2464-4704-91ef-64db59155bb0/space-bg-1280.webp") 1x,
-        url("/__l5e/assets-v1/277f2fb2-f798-495e-a5ba-70044b8d8fdf/space-bg-1920.webp") 2x
+        url("/__l5e/assets-v1/57dba40d-4324-4cf0-b803-65b60f095f2e/nebula-1280.webp") 1x,
+        url("/__l5e/assets-v1/30c6c97e-a476-4796-99b8-a34ea1e67f74/nebula-1920.webp") 2x
       ),
       var(--atmo-base);
     background-size:
