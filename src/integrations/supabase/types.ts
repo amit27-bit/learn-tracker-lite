@@ -17,18 +17,21 @@ export type Database = {
       attendance_state: {
         Row: {
           created_at: string
+          share_token: string | null
           subjects: Json
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          share_token?: string | null
           subjects?: Json
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          share_token?: string | null
           subjects?: Json
           updated_at?: string
           user_id?: string
