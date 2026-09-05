@@ -14,7 +14,14 @@ import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
 import { loadAttendance, saveAttendance } from "@/lib/attendance-cloud.functions";
 
-import { aggregate, totals, useAttendance } from "@/lib/attendance";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { SEMESTERS, aggregate, totals, useAttendance } from "@/lib/attendance";
 
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
