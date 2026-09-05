@@ -17,6 +17,12 @@ export type Subject = {
 export type Category = "present" | "absent";
 
 const STORAGE_KEY = "attendance.subjects.v2";
+const SEMESTER_KEY = "attendance.semesters.v1";
+const SELECTED_KEY = "attendance.semester.selected.v1";
+
+export const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+export type SemesterId = (typeof SEMESTERS)[number];
+export type SemesterBundle = { semester: number; subjects: Subject[] };
 
 const DEFAULT_NAMES = [
   "Fundamentals of Programming",
