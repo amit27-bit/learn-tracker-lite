@@ -272,15 +272,43 @@ export function useAttendance() {
     );
   }, []);
 
-  const resetAll = useCallback(() => setSubjects(makeDefaultSubjects()), []);
+  const resetAll = useCallback(() => setSubjects(() => makeDefaultSubjects()), [setSubjects]);
 
-  const replaceAll = useCallback((next: Subject[]) => {
-    if (!Array.isArray(next) || !next.every(isSubject)) return;
-    setSubjects(next.map(normalize));
+  const replaceAll = useCallback(
+    (next: Subject[]) => {
+      if (!Array.isArray(next) || !next.every(isSubject)) return;
+      setSubjects(() => next.map(normalize));
+    },
+    [setSubjects],
+  );
+
+  /** Every semester, for cloud save. */
+  const exportBundles = useCallback(
+    (): SemesterBundle[] => SEMESTERS.map((n) => ({ semester: n, subjects: semesters[n] ?? [] })),
+    [semesters],
+  );
+
+  const importBundles = useCallback((bundles: SemesterBundle[]) => {
+    const map = makeEmptySemesters();
+    bundles.forEach((b) => {
+      if (
+        b &&
+        SEMESTERS.includes(b.semester as SemesterId) &&
+        Array.isArray(b.subjects) &&
+        b.subjects.every(isSubject)
+      ) {
+        map[b.semester] = b.subjects.map(normalize);
+      }
+    });
+    setSemesters(map);
   }, []);
 
   return {
     subjects,
+    semester,
+    setSemester,
+    exportBundles,
+    importBundles,
     loaded,
     adjust,
     setCount,
