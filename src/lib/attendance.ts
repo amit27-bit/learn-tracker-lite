@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type LogEntry = {
   id: string;
@@ -17,6 +17,12 @@ export type Subject = {
 export type Category = "present" | "absent";
 
 const STORAGE_KEY = "attendance.subjects.v2";
+const SEMESTER_KEY = "attendance.semesters.v1";
+const SELECTED_KEY = "attendance.semester.selected.v1";
+
+export const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+export type SemesterId = (typeof SEMESTERS)[number];
+export type SemesterBundle = { semester: number; subjects: Subject[] };
 
 const DEFAULT_NAMES = [
   "Fundamentals of Programming",
@@ -99,21 +105,68 @@ export function aggregate(subjects: Subject[]): Subject {
   );
 }
 
+function makeEmptySemesters(): Record<number, Subject[]> {
+  const map: Record<number, Subject[]> = {};
+  SEMESTERS.forEach((n) => {
+    map[n] = makeDefaultSubjects();
+  });
+  return map;
+}
+
+function readSemesters(): Record<number, Subject[]> {
+  const map = makeEmptySemesters();
+  try {
+    const raw = localStorage.getItem(SEMESTER_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        SEMESTERS.forEach((n) => {
+          const list = (parsed as Record<string, unknown>)[String(n)];
+          if (Array.isArray(list) && list.every(isSubject)) map[n] = list.map(normalize);
+        });
+      }
+      return map;
+    }
+    // migrate legacy single-semester data into semester 1
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    if (legacy) {
+      const parsed: unknown = JSON.parse(legacy);
+      if (Array.isArray(parsed) && parsed.every(isSubject) && parsed.length > 0) {
+        map[1] = parsed.map(normalize);
+      }
+    }
+  } catch {
+    /* ignore corrupted storage */
+  }
+  return map;
+}
+
 export function useAttendance() {
-  const [subjects, setSubjects] = useState<Subject[]>(makeDefaultSubjects);
+  const [semesters, setSemesters] = useState<Record<number, Subject[]>>(makeEmptySemesters);
+  const [semester, setSemesterState] = useState<number>(1);
   const [loaded, setLoaded] = useState(false);
+  const semesterRef = useRef(1);
+
+  const setSemester = useCallback((n: number) => {
+    semesterRef.current = n;
+    setSemesterState(n);
+    try {
+      localStorage.setItem(SELECTED_KEY, String(n));
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
 
   useEffect(() => {
+    setSemesters(readSemesters());
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.every(isSubject) && parsed.length > 0) {
-          setSubjects(parsed.map(normalize));
-        }
+      const sel = Number(localStorage.getItem(SELECTED_KEY));
+      if (SEMESTERS.includes(sel as SemesterId)) {
+        semesterRef.current = sel;
+        setSemesterState(sel);
       }
     } catch {
-      /* ignore corrupted storage */
+      /* ignore */
     }
     setLoaded(true);
   }, []);
@@ -121,11 +174,24 @@ export function useAttendance() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects));
+      localStorage.setItem(SEMESTER_KEY, JSON.stringify(semesters));
     } catch {
       /* storage unavailable */
     }
-  }, [subjects, loaded]);
+  }, [semesters, loaded]);
+
+  const subjects = semesters[semester] ?? [];
+
+  const setSubjects = useCallback(
+    (updater: (prev: Subject[]) => Subject[]) => {
+      setSemesters((prev) => {
+        const n = semesterRef.current;
+        return { ...prev, [n]: updater(prev[n] ?? makeDefaultSubjects()) };
+      });
+    },
+    [],
+  );
+
 
   const adjust = useCallback((id: string, category: Category, delta: number) => {
     setSubjects((prev) =>
@@ -206,15 +272,43 @@ export function useAttendance() {
     );
   }, []);
 
-  const resetAll = useCallback(() => setSubjects(makeDefaultSubjects()), []);
+  const resetAll = useCallback(() => setSubjects(() => makeDefaultSubjects()), [setSubjects]);
 
-  const replaceAll = useCallback((next: Subject[]) => {
-    if (!Array.isArray(next) || !next.every(isSubject)) return;
-    setSubjects(next.map(normalize));
+  const replaceAll = useCallback(
+    (next: Subject[]) => {
+      if (!Array.isArray(next) || !next.every(isSubject)) return;
+      setSubjects(() => next.map(normalize));
+    },
+    [setSubjects],
+  );
+
+  /** Every semester, for cloud save. */
+  const exportBundles = useCallback(
+    (): SemesterBundle[] => SEMESTERS.map((n) => ({ semester: n, subjects: semesters[n] ?? [] })),
+    [semesters],
+  );
+
+  const importBundles = useCallback((bundles: SemesterBundle[]) => {
+    const map = makeEmptySemesters();
+    bundles.forEach((b) => {
+      if (
+        b &&
+        SEMESTERS.includes(b.semester as SemesterId) &&
+        Array.isArray(b.subjects) &&
+        b.subjects.every(isSubject)
+      ) {
+        map[b.semester] = b.subjects.map(normalize);
+      }
+    });
+    setSemesters(map);
   }, []);
 
   return {
     subjects,
+    semester,
+    setSemester,
+    exportBundles,
+    importBundles,
     loaded,
     adjust,
     setCount,

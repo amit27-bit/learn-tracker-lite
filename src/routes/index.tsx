@@ -14,7 +14,14 @@ import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
 import { loadAttendance, saveAttendance } from "@/lib/attendance-cloud.functions";
 
-import { aggregate, totals, useAttendance } from "@/lib/attendance";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { SEMESTERS, aggregate, totals, useAttendance } from "@/lib/attendance";
 
 
 const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
@@ -50,6 +57,10 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
 function Index() {
   const {
     subjects,
+    semester,
+    setSemester,
+    exportBundles,
+    importBundles,
     loaded,
     adjust,
     setCount,
@@ -60,7 +71,6 @@ function Index() {
     removeLog,
     setLogDate,
     resetAll,
-    replaceAll,
   } = useAttendance();
 
   const { user } = useSession();
@@ -76,18 +86,18 @@ function Index() {
     pulledFor.current = user.id;
     load()
       .then((res) => {
-        if (res?.subjects && res.subjects.length > 0) {
-          replaceAll(res.subjects);
+        if (res?.bundles && res.bundles.length > 0) {
+          importBundles(res.bundles);
           toast.success("Loaded your saved attendance.");
         }
       })
       .catch(() => toast.error("Could not load your saved attendance."));
-  }, [user, loaded, load, replaceAll]);
+  }, [user, loaded, load, importBundles]);
 
   async function onSave() {
     setSaving(true);
     try {
-      await save({ data: { subjects } });
+      await save({ data: { bundles: exportBundles() } });
       toast.success("Attendance saved to your account.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -120,9 +130,29 @@ function Index() {
               Attendance Tracker
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present or absent. Saved to this device, and to your account when
-              you press Save.
+              Log every class as present or absent. Each semester keeps its own subjects and logs.
+              Saved to this device, and to your account when you press Save.
             </p>
+            <div className="mt-4 flex items-center gap-3">
+              <label
+                htmlFor="semester"
+                className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase"
+              >
+                Semester
+              </label>
+              <Select value={String(semester)} onValueChange={(v) => setSemester(Number(v))}>
+                <SelectTrigger id="semester" className="w-[170px] rounded-none">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-none">
+                  {SEMESTERS.map((n) => (
+                    <SelectItem key={n} value={String(n)}>
+                      Semester {n}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <ThemeToggle />
