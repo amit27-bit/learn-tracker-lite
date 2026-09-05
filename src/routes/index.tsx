@@ -123,9 +123,29 @@ function Index() {
               Attendance Tracker
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present or absent. Saved to this device, and to your account when
-              you press Save.
+              Log every class as present or absent. Each semester keeps its own subjects and logs.
+              Saved to this device, and to your account when you press Save.
             </p>
+            <div className="mt-4 flex items-center gap-3">
+              <label
+                htmlFor="semester"
+                className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase"
+              >
+                Semester
+              </label>
+              <Select value={String(semester)} onValueChange={(v) => setSemester(Number(v))}>
+                <SelectTrigger id="semester" className="w-[170px] rounded-none">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-none">
+                  {SEMESTERS.map((n) => (
+                    <SelectItem key={n} value={String(n)}>
+                      Semester {n}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <ThemeToggle />
