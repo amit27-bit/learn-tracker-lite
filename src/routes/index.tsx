@@ -64,7 +64,6 @@ function Index() {
     removeLog,
     setLogDate,
     resetAll,
-    replaceAll,
   } = useAttendance();
 
   const { user } = useSession();
