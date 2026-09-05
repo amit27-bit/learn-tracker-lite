@@ -79,18 +79,18 @@ function Index() {
     pulledFor.current = user.id;
     load()
       .then((res) => {
-        if (res?.subjects && res.subjects.length > 0) {
-          replaceAll(res.subjects);
+        if (res?.bundles && res.bundles.length > 0) {
+          importBundles(res.bundles);
           toast.success("Loaded your saved attendance.");
         }
       })
       .catch(() => toast.error("Could not load your saved attendance."));
-  }, [user, loaded, load, replaceAll]);
+  }, [user, loaded, load, importBundles]);
 
   async function onSave() {
     setSaving(true);
     try {
-      await save({ data: { subjects } });
+      await save({ data: { bundles: exportBundles() } });
       toast.success("Attendance saved to your account.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
