@@ -40,6 +40,7 @@ export function SubjectCard({
   onRemove,
   onRemoveLog,
   onEditLog,
+  onSetLogCategory,
 }: {
   subject: Subject;
   onAdjust: (id: string, category: Category, delta: number) => void;
@@ -49,6 +50,7 @@ export function SubjectCard({
   onRemove: (id: string) => void;
   onRemoveLog: (id: string, logId: string) => void;
   onEditLog: (id: string, logId: string, at: number) => void;
+  onSetLogCategory: (id: string, logId: string, category: Category) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
