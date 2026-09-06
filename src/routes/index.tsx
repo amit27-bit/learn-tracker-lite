@@ -116,6 +116,52 @@ function Index() {
     }
   }
 
+  useEffect(() => {
+    if (!user) {
+      setShareToken(null);
+      return;
+    }
+    readShareToken()
+      .then((res) => setShareToken(res?.token ?? null))
+      .catch(() => setShareToken(null));
+  }, [user, readShareToken]);
+
+  async function onToggleShare() {
+    setSharingBusy(true);
+    try {
+      // Make sure the shared snapshot reflects what is on screen.
+      if (!shareToken) await save({ data: { bundles: exportBundles() } });
+      const res = await toggleSharing({ data: { enabled: !shareToken } });
+      setShareToken(res?.token ?? null);
+      if (res?.token) {
+        const url = `${window.location.origin}/share/${res.token}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          toast.success("Read-only link copied to clipboard.");
+        } catch {
+          toast.success(`Read-only link: ${url}`);
+        }
+      } else {
+        toast.success("Sharing turned off. The old link no longer works.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update sharing");
+    } finally {
+      setSharingBusy(false);
+    }
+  }
+
+  async function onCopyShare() {
+    if (!shareToken) return;
+    const url = `${window.location.origin}/share/${shareToken}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Read-only link copied to clipboard.");
+    } catch {
+      toast.success(`Read-only link: ${url}`);
+    }
+  }
+
   async function onSignOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
