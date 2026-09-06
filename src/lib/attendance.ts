@@ -272,6 +272,22 @@ export function useAttendance() {
     );
   }, []);
 
+  const setLogCategory = useCallback((id: string, logId: string, category: Category) => {
+    setSubjects((prev) =>
+      prev.map((s) => {
+        if (s.id !== id) return s;
+        const entry = s.logs.find((l) => l.id === logId);
+        if (!entry || entry.category === category) return s;
+        return {
+          ...s,
+          [entry.category]: Math.max(0, s[entry.category] - 1),
+          [category]: s[category] + 1,
+          logs: s.logs.map((l) => (l.id === logId ? { ...l, category } : l)),
+        };
+      }),
+    );
+  }, []);
+
   const resetAll = useCallback(() => setSubjects(() => makeDefaultSubjects()), [setSubjects]);
 
   const replaceAll = useCallback(
@@ -318,6 +334,7 @@ export function useAttendance() {
     removeSubject,
     removeLog,
     setLogDate,
+    setLogCategory,
     resetAll,
     replaceAll,
   };
