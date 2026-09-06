@@ -305,6 +305,7 @@ function Index() {
                 onRemove={removeSubject}
                 onRemoveLog={removeLog}
                 onEditLog={setLogDate}
+                onSetLogCategory={setLogCategory}
               />
             ))}
           </div>
