@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cloud, LogOut, Plus, RotateCcw } from "lucide-react";
+import { Cloud, Link2, Link2Off, LogOut, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +12,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
-import { loadAttendance, saveAttendance } from "@/lib/attendance-cloud.functions";
+import {
+  getShareToken,
+  loadAttendance,
+  saveAttendance,
+  setSharing,
+} from "@/lib/attendance-cloud.functions";
 
 import {
   Select,
