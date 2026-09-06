@@ -217,6 +217,20 @@ function Index() {
                 <Button className="rounded-none" onClick={onSave} disabled={saving}>
                   <Cloud className="size-4" /> {saving ? "Saving…" : "Save to cloud"}
                 </Button>
+                <Button
+                  variant={shareToken ? "secondary" : "outline"}
+                  className="rounded-none"
+                  onClick={onToggleShare}
+                  disabled={sharingBusy}
+                >
+                  {shareToken ? <Link2Off className="size-4" /> : <Link2 className="size-4" />}
+                  {sharingBusy ? "Working…" : shareToken ? "Stop sharing" : "Share read-only link"}
+                </Button>
+                {shareToken && (
+                  <Button variant="outline" className="rounded-none" onClick={onCopyShare}>
+                    <Link2 className="size-4" /> Copy link
+                  </Button>
+                )}
                 <Button variant="outline" className="rounded-none" onClick={onSignOut}>
                   <LogOut className="size-4" /> Sign out
                 </Button>
