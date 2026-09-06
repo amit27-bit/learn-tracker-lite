@@ -75,6 +75,7 @@ function Index() {
     removeSubject,
     removeLog,
     setLogDate,
+    setLogCategory,
     resetAll,
   } = useAttendance();
 
@@ -83,7 +84,11 @@ function Index() {
   const queryClient = useQueryClient();
   const load = useServerFn(loadAttendance);
   const save = useServerFn(saveAttendance);
+  const readShareToken = useServerFn(getShareToken);
+  const toggleSharing = useServerFn(setSharing);
   const [saving, setSaving] = useState(false);
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  const [sharingBusy, setSharingBusy] = useState(false);
   const pulledFor = useRef<string | null>(null);
 
   useEffect(() => {
