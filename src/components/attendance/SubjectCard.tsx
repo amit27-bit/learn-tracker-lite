@@ -40,6 +40,7 @@ export function SubjectCard({
   onRemove,
   onRemoveLog,
   onEditLog,
+  onSetLogCategory,
 }: {
   subject: Subject;
   onAdjust: (id: string, category: Category, delta: number) => void;
@@ -49,6 +50,7 @@ export function SubjectCard({
   onRemove: (id: string) => void;
   onRemoveLog: (id: string, logId: string) => void;
   onEditLog: (id: string, logId: string, at: number) => void;
+  onSetLogCategory: (id: string, logId: string, category: Category) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
@@ -186,14 +188,26 @@ export function SubjectCard({
                   key={log.id}
                   className="flex items-center gap-2 border border-border bg-surface/70 px-3 py-1.5"
                 >
-                  <span
-                    className="size-2.5 shrink-0"
-                    style={{ backgroundColor: CATEGORY_META[log.category].color }}
-                    aria-hidden
-                  />
-                  <span className="text-sm font-medium">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSetLogCategory(
+                        subject.id,
+                        log.id,
+                        log.category === "present" ? "absent" : "present",
+                      )
+                    }
+                    title="Switch between present and absent"
+                    className="flex shrink-0 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
+                    aria-label={`Status ${CATEGORY_META[log.category].label}, click to switch`}
+                  >
+                    <span
+                      className="size-2.5 shrink-0"
+                      style={{ backgroundColor: CATEGORY_META[log.category].color }}
+                      aria-hidden
+                    />
                     {CATEGORY_META[log.category].label}
-                  </span>
+                  </button>
                   {editingLogId === log.id ? (
                     <Input
                       type="datetime-local"

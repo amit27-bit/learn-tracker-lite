@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cloud, LogOut, Plus, RotateCcw } from "lucide-react";
+import { Cloud, Link2, Link2Off, LogOut, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +12,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
-import { loadAttendance, saveAttendance } from "@/lib/attendance-cloud.functions";
+import {
+  getShareToken,
+  loadAttendance,
+  saveAttendance,
+  setSharing,
+} from "@/lib/attendance-cloud.functions";
 
 import {
   Select,
@@ -70,6 +75,7 @@ function Index() {
     removeSubject,
     removeLog,
     setLogDate,
+    setLogCategory,
     resetAll,
   } = useAttendance();
 
@@ -78,7 +84,11 @@ function Index() {
   const queryClient = useQueryClient();
   const load = useServerFn(loadAttendance);
   const save = useServerFn(saveAttendance);
+  const readShareToken = useServerFn(getShareToken);
+  const toggleSharing = useServerFn(setSharing);
   const [saving, setSaving] = useState(false);
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  const [sharingBusy, setSharingBusy] = useState(false);
   const pulledFor = useRef<string | null>(null);
 
   useEffect(() => {
@@ -103,6 +113,52 @@ function Index() {
       toast.error(err instanceof Error ? err.message : "Save failed");
     } finally {
       setSaving(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!user) {
+      setShareToken(null);
+      return;
+    }
+    readShareToken()
+      .then((res) => setShareToken(res?.token ?? null))
+      .catch(() => setShareToken(null));
+  }, [user, readShareToken]);
+
+  async function onToggleShare() {
+    setSharingBusy(true);
+    try {
+      // Make sure the shared snapshot reflects what is on screen.
+      if (!shareToken) await save({ data: { bundles: exportBundles() } });
+      const res = await toggleSharing({ data: { enabled: !shareToken } });
+      setShareToken(res?.token ?? null);
+      if (res?.token) {
+        const url = `${window.location.origin}/share/${res.token}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          toast.success("Read-only link copied to clipboard.");
+        } catch {
+          toast.success(`Read-only link: ${url}`);
+        }
+      } else {
+        toast.success("Sharing turned off. The old link no longer works.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update sharing");
+    } finally {
+      setSharingBusy(false);
+    }
+  }
+
+  async function onCopyShare() {
+    if (!shareToken) return;
+    const url = `${window.location.origin}/share/${shareToken}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Read-only link copied to clipboard.");
+    } catch {
+      toast.success(`Read-only link: ${url}`);
     }
   }
 
@@ -161,6 +217,20 @@ function Index() {
                 <Button className="rounded-none" onClick={onSave} disabled={saving}>
                   <Cloud className="size-4" /> {saving ? "Saving…" : "Save to cloud"}
                 </Button>
+                <Button
+                  variant={shareToken ? "secondary" : "outline"}
+                  className="rounded-none"
+                  onClick={onToggleShare}
+                  disabled={sharingBusy}
+                >
+                  {shareToken ? <Link2Off className="size-4" /> : <Link2 className="size-4" />}
+                  {sharingBusy ? "Working…" : shareToken ? "Stop sharing" : "Share read-only link"}
+                </Button>
+                {shareToken && (
+                  <Button variant="outline" className="rounded-none" onClick={onCopyShare}>
+                    <Link2 className="size-4" /> Copy link
+                  </Button>
+                )}
                 <Button variant="outline" className="rounded-none" onClick={onSignOut}>
                   <LogOut className="size-4" /> Sign out
                 </Button>
@@ -235,6 +305,7 @@ function Index() {
                 onRemove={removeSubject}
                 onRemoveLog={removeLog}
                 onEditLog={setLogDate}
+                onSetLogCategory={setLogCategory}
               />
             ))}
           </div>
