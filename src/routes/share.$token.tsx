@@ -57,8 +57,22 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
   );
 }
 
+const LOG_CATEGORY_META: Record<"present" | "absent", { label: string; color: string }> = {
+  present: { label: "Present", color: "var(--color-present)" },
+  absent: { label: "Absent", color: "var(--color-absent)" },
+};
+
+const logTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
 function ReadOnlySubject({ subject }: { subject: Subject }) {
   const { held, percentage } = totals(subject);
+  const [showLogs, setShowLogs] = useState(false);
   return (
     <article className="panel flex flex-col gap-5 border border-border bg-card p-5 sm:p-6">
       <div>
@@ -84,6 +98,49 @@ function ReadOnlySubject({ subject }: { subject: Subject }) {
           <Stat label="Present" value={String(subject.present)} color="var(--color-present)" />
           <Stat label="Absent" value={String(subject.absent)} color="var(--color-absent)" />
         </div>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <button
+          type="button"
+          onClick={() => setShowLogs((v) => !v)}
+          aria-expanded={showLogs}
+          className="flex w-full items-center justify-between gap-2 text-xs tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+        >
+          <span>Activity log · {subject.logs.length}</span>
+          <ChevronDown
+            className={`size-4 transition-transform ${showLogs ? "rotate-180" : ""}`}
+            aria-hidden
+          />
+        </button>
+
+        {showLogs && (
+          <ul className="mt-3 max-h-56 space-y-1.5 overflow-y-auto pr-1">
+            {subject.logs.length === 0 && (
+              <li className="text-sm text-muted-foreground">No entries yet.</li>
+            )}
+            {[...subject.logs]
+              .sort((a, b) => b.at - a.at)
+              .map((log) => (
+                <li
+                  key={log.id}
+                  className="flex items-center gap-2 border border-border bg-surface/70 px-3 py-1.5"
+                >
+                  <span className="flex shrink-0 items-center gap-2 text-sm font-medium">
+                    <span
+                      className="size-2.5 shrink-0"
+                      style={{ backgroundColor: LOG_CATEGORY_META[log.category].color }}
+                      aria-hidden
+                    />
+                    {LOG_CATEGORY_META[log.category].label}
+                  </span>
+                  <span className="flex-1 truncate text-right text-xs tabular-nums text-muted-foreground">
+                    {logTimeFormat.format(new Date(log.at))}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        )}
       </div>
     </article>
   );
