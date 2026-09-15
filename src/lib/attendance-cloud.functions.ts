@@ -94,13 +94,8 @@ export const getSharedAttendance = createServerFn({ method: "GET" })
     return { token };
   })
   .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const client = createClient<import("@/integrations/supabase/types").Database>(
-      process.env["SUPABASE_URL"]!,
-      process.env["SUPABASE_PUBLISHABLE_KEY"]!,
-      { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-    );
-    const { data: row, error } = await client
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
       .from("attendance_state")
       .select("subjects, updated_at")
       .eq("share_token", data.token)
