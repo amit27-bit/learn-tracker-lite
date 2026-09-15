@@ -9,7 +9,6 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { RingChart } from "@/components/attendance/RingChart";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
