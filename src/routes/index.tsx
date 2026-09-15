@@ -1,37 +1,22 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useQueryClient } from "@tanstack/react-query";
-import { Cloud, Link2, Link2Off, LogOut, Plus, RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  CalendarCheck,
+  Cloud,
+  GraduationCap,
+  LineChart,
+  Link2,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
-import { BarChart } from "@/components/attendance/BarChart";
 import { RingChart } from "@/components/attendance/RingChart";
-import { SubjectCard } from "@/components/attendance/SubjectCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { supabase } from "@/integrations/supabase/client";
-import {
-  getShareToken,
-  loadAttendance,
-  saveAttendance,
-  setSharing,
-} from "@/lib/attendance-cloud.functions";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { SEMESTERS, aggregate, totals, useAttendance } from "@/lib/attendance";
-
-
-const TITLE = "Attendance Tracker — Subject-wise Class Attendance";
+const TITLE = "Attendance Tracker — Log every class, own your semester";
 const DESCRIPTION =
-  "Track present and absent classes for each subject, with live totals, attendance percentage and geometric charts.";
+  "A clean, subject-wise attendance tracker for students. Log present and absent classes per subject, see live percentages and charts, and save securely to your account across devices.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -44,273 +29,257 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: Landing,
 });
 
-function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
-  return (
-    <div className="border border-border bg-surface/70 p-4">
-      <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold tabular-nums" style={{ color }}>
-        {value}
-      </p>
-    </div>
-  );
-}
+const FEATURES = [
+  {
+    icon: CalendarCheck,
+    title: "Log every class in one tap",
+    body: "Mark each class Present or Absent per subject. Every entry becomes an editable, dated activity log you can revisit or correct anytime.",
+  },
+  {
+    icon: LineChart,
+    title: "See your attendance at a glance",
+    body: "Live totals, per-subject percentages and geometric ring + bar charts show exactly where you stand — and which classes you can still skip.",
+  },
+  {
+    icon: GraduationCap,
+    title: "Eight semesters, kept separate",
+    body: "Switch between Semester 1–8 from the dropdown. Each semester keeps its own subjects and logs, so nothing gets mixed up over the years.",
+  },
+  {
+    icon: Cloud,
+    title: "Saved to your account",
+    body: "Sign in with Google and your attendance is stored privately in your account. It survives republishing and follows you across devices.",
+  },
+  {
+    icon: Link2,
+    title: "Share a read-only link",
+    body: "Generate a link to your whole tracker that anyone can view but no one can edit — perfect for mentors, parents or study groups.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Private to you",
+    body: "Your data is locked to your account. Only the people you share a link with can see a read-only snapshot — nothing more.",
+  },
+];
 
-
-function Index() {
-  const {
-    subjects,
-    semester,
-    setSemester,
-    exportBundles,
-    importBundles,
-    loaded,
-    adjust,
-    setCount,
-    rename,
-    resetSubject,
-    addSubject,
-    removeSubject,
-    removeLog,
-    setLogDate,
-    setLogCategory,
-    resetAll,
-  } = useAttendance();
-
+function Landing() {
   const { user } = useSession();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const load = useServerFn(loadAttendance);
-  const save = useServerFn(saveAttendance);
-  const readShareToken = useServerFn(getShareToken);
-  const toggleSharing = useServerFn(setSharing);
-  const [saving, setSaving] = useState(false);
-  const [shareToken, setShareToken] = useState<string | null>(null);
-  const [sharingBusy, setSharingBusy] = useState(false);
-  const pulledFor = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!user || !loaded || pulledFor.current === user.id) return;
-    pulledFor.current = user.id;
-    load()
-      .then((res) => {
-        if (res?.bundles && res.bundles.length > 0) {
-          importBundles(res.bundles);
-          toast.success("Loaded your saved attendance.");
-        }
-      })
-      .catch(() => toast.error("Could not load your saved attendance."));
-  }, [user, loaded, load, importBundles]);
-
-  async function onSave() {
-    setSaving(true);
-    try {
-      await save({ data: { bundles: exportBundles() } });
-      toast.success("Attendance saved to your account.");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useEffect(() => {
-    if (!user) {
-      setShareToken(null);
-      return;
-    }
-    readShareToken()
-      .then((res) => setShareToken(res?.token ?? null))
-      .catch(() => setShareToken(null));
-  }, [user, readShareToken]);
-
-  async function onToggleShare() {
-    setSharingBusy(true);
-    try {
-      // Make sure the shared snapshot reflects what is on screen.
-      if (!shareToken) await save({ data: { bundles: exportBundles() } });
-      const res = await toggleSharing({ data: { enabled: !shareToken } });
-      setShareToken(res?.token ?? null);
-      if (res?.token) {
-        const url = `${window.location.origin}/share/${res.token}`;
-        try {
-          await navigator.clipboard.writeText(url);
-          toast.success("Read-only link copied to clipboard.");
-        } catch {
-          toast.success(`Read-only link: ${url}`);
-        }
-      } else {
-        toast.success("Sharing turned off. The old link no longer works.");
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update sharing");
-    } finally {
-      setSharingBusy(false);
-    }
-  }
-
-  async function onCopyShare() {
-    if (!shareToken) return;
-    const url = `${window.location.origin}/share/${shareToken}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success("Read-only link copied to clipboard.");
-    } catch {
-      toast.success(`Read-only link: ${url}`);
-    }
-  }
-
-  async function onSignOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    pulledFor.current = null;
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
-
-  const overall = aggregate(subjects);
-  const { held, percentage } = totals(overall);
-
 
   return (
     <main className="min-h-screen">
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <header className="flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
-              Personal semester log
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+      {/* Nav */}
+      <header className="sticky top-0 z-20 border-b border-border/60 bg-background/70 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="flex size-8 items-center justify-center border border-border bg-card">
+              <GraduationCap className="size-4 text-foreground" />
+            </span>
+            <span className="font-display text-base font-bold tracking-tight">
               Attendance Tracker
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Log every class as present or absent. Each semester keeps its own subjects and logs.
-              Saved to this device, and to your account when you press Save.
-            </p>
-            <div className="mt-4 flex items-center gap-3">
-              <label
-                htmlFor="semester"
-                className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase"
-              >
-                Semester
-              </label>
-              <Select value={String(semester)} onValueChange={(v) => setSemester(Number(v))}>
-                <SelectTrigger id="semester" className="w-[170px] rounded-none">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-none">
-                  {SEMESTERS.map((n) => (
-                    <SelectItem key={n} value={String(n)}>
-                      Semester {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
+            </span>
+          </Link>
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             {user ? (
+              <Button asChild className="rounded-none">
+                <Link to="/app">Open tracker</Link>
+              </Button>
+            ) : (
               <>
-                <Button className="rounded-none" onClick={onSave} disabled={saving}>
-                  <Cloud className="size-4" /> {saving ? "Saving…" : "Save to cloud"}
+                <Button asChild variant="outline" className="rounded-none">
+                  <Link to="/auth">Log in</Link>
                 </Button>
-                <Button
-                  variant={shareToken ? "secondary" : "outline"}
-                  className="rounded-none"
-                  onClick={onToggleShare}
-                  disabled={sharingBusy}
-                >
-                  {shareToken ? <Link2Off className="size-4" /> : <Link2 className="size-4" />}
-                  {sharingBusy ? "Working…" : shareToken ? "Stop sharing" : "Share read-only link"}
-                </Button>
-                {shareToken && (
-                  <Button variant="outline" className="rounded-none" onClick={onCopyShare}>
-                    <Link2 className="size-4" /> Copy link
-                  </Button>
-                )}
-                <Button variant="outline" className="rounded-none" onClick={onSignOut}>
-                  <LogOut className="size-4" /> Sign out
+                <Button asChild className="rounded-none">
+                  <Link to="/auth">Get started</Link>
                 </Button>
               </>
-            ) : (
-              <Button asChild className="rounded-none">
-                <Link to="/auth">
-                  <Cloud className="size-4" /> Sign in to save
-                </Link>
-              </Button>
             )}
-            <Button variant="outline" className="rounded-none" onClick={resetAll}>
-              <RotateCcw className="size-4" /> Reset all
-            </Button>
-            <Button variant="outline" className="rounded-none" onClick={addSubject}>
-              <Plus className="size-4" /> Add subject
-            </Button>
           </div>
-        </header>
+        </div>
+      </header>
 
+      {/* Hero */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <p className="flex items-center gap-2 text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
+              <Sparkles className="size-3.5" aria-hidden /> Built for students
+            </p>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              Never lose track of a single class again.
+            </h1>
+            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+              Attendance Tracker is a clean, subject-wise log for your college semester. Mark every
+              class Present or Absent, watch your percentage update live, and know exactly how many
+              classes you can still afford to miss — all saved privately to your account.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {user ? (
+                <Button asChild size="lg" className="rounded-none">
+                  <Link to="/app">Open your tracker</Link>
+                </Button>
+              ) : (
+                <>
+                  <Button asChild size="lg" className="rounded-none">
+                    <Link to="/auth">Get started — it's free</Link>
+                  </Button>
+                  <Button asChild size="lg" variant="outline" className="rounded-none">
+                    <Link to="/auth">Log in</Link>
+                  </Button>
+                </>
+              )}
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Sign in with your Google account — no passwords to remember.
+            </p>
+          </div>
 
-        <section aria-labelledby="overview" className="py-8">
-          <h2 id="overview" className="sr-only">
-            Overall attendance
-          </h2>
-          <div className="panel grid gap-6 border border-border bg-card p-6 lg:grid-cols-[auto_1fr_1fr] lg:items-center">
-
-            <div className="flex justify-center">
+          {/* Demo card */}
+          <div className="panel relative border border-border bg-card p-6 sm:p-8">
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
               <RingChart
-                size={200}
-                thickness={22}
-                centerLabel={held === 0 ? "—" : `${Math.round(percentage)}%`}
+                size={184}
+                thickness={20}
+                centerLabel="86%"
                 centerSub="OVERALL"
                 slices={[
-                  { value: overall.present, color: "var(--color-present)", label: "Present" },
-                  { value: overall.absent, color: "var(--color-absent)", label: "Absent" },
+                  { value: 86, color: "var(--color-present)", label: "Present" },
+                  { value: 14, color: "var(--color-absent)", label: "Absent" },
                 ]}
               />
+              <div className="grid w-full grid-cols-2 gap-3">
+                <div className="border border-border bg-surface/70 p-4">
+                  <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+                    Present
+                  </p>
+                  <p
+                    className="mt-1 font-display text-2xl font-bold tabular-nums"
+                    style={{ color: "var(--color-present)" }}
+                  >
+                    43
+                  </p>
+                </div>
+                <div className="border border-border bg-surface/70 p-4">
+                  <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+                    Absent
+                  </p>
+                  <p
+                    className="mt-1 font-display text-2xl font-bold tabular-nums"
+                    style={{ color: "var(--color-absent)" }}
+                  >
+                    7
+                  </p>
+                </div>
+                <div className="col-span-2 border border-border bg-surface/70 p-4">
+                  <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+                    Classes held
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-bold tabular-nums">50</p>
+                </div>
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 self-center">
-              <Stat label="Present" value={String(overall.present)} color="var(--color-present)" />
-              <Stat label="Absent" value={String(overall.absent)} color="var(--color-absent)" />
-              <Stat label="Classes held" value={String(held)} />
-            </div>
-            <div className="self-center">
-              <p className="mb-4 text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
-                Per subject
-              </p>
-              <BarChart
-                data={subjects.map((s) => {
-                  const t = totals(s);
-                  return { label: s.name || "Untitled", value: t.percentage, held: t.held };
-                })}
-              />
-            </div>
+            <p className="mt-6 text-center text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+              A live preview of your dashboard
+            </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section aria-labelledby="subjects" className="pb-16">
-          <h2 id="subjects" className="mb-4 font-display text-xl font-semibold">
-            Subjects
+      {/* Why it helps */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            Why students use it every day
           </h2>
-          <div className="grid gap-5 md:grid-cols-2">
-            {subjects.map((s) => (
-              <SubjectCard
-                key={s.id}
-                subject={s}
-                onAdjust={adjust}
-                onSet={setCount}
-                onRename={rename}
-                onReset={resetSubject}
-                onRemove={removeSubject}
-                onRemoveLog={removeLog}
-                onEditLog={setLogDate}
-                onSetLogCategory={setLogCategory}
-              />
-            ))}
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
+            Attendance percentages decide whether you can sit for exams. Attendance Tracker makes
+            that number effortless to keep honest.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <article key={f.title} className="panel border border-border bg-card p-6">
+              <span className="flex size-10 items-center justify-center border border-border bg-surface/70">
+                <f.icon className="size-5 text-foreground" aria-hidden />
+              </span>
+              <h3 className="mt-4 font-display text-lg font-semibold">{f.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{f.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="panel border border-border bg-card p-6 sm:p-10">
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            How it works
+          </h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-3">
+            <li>
+              <p className="font-display text-3xl font-bold text-muted-foreground">01</p>
+              <h3 className="mt-2 font-display text-lg font-semibold">Sign in with Google</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                One tap with your Google account and your private tracker is ready. No passwords to
+                create or remember.
+              </p>
+            </li>
+            <li>
+              <p className="font-display text-3xl font-bold text-muted-foreground">02</p>
+              <h3 className="mt-2 font-display text-lg font-semibold">Log each class</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Pick a semester, tap Present or Absent on a subject, and edit the date if it
+                happened on a different day.
+              </p>
+            </li>
+            <li>
+              <p className="font-display text-3xl font-bold text-muted-foreground">03</p>
+              <h3 className="mt-2 font-display text-lg font-semibold">Save and share</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Press Save to keep it in your account across devices, or share a read-only link with
+                anyone who needs to see it.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="panel border border-border bg-card p-8 text-center sm:p-12">
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            Start tracking your attendance today
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
+            Free, private, and built around the six subjects you actually study. Sign in with Google
+            and your semester log is ready.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {user ? (
+              <Button asChild size="lg" className="rounded-none">
+                <Link to="/app">Open your tracker</Link>
+              </Button>
+            ) : (
+              <Button asChild size="lg" className="rounded-none">
+                <Link to="/auth">Get started</Link>
+              </Button>
+            )}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-border">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+          <p className="flex items-center gap-2">
+            <GraduationCap className="size-4" aria-hidden /> Attendance Tracker
+          </p>
+          <p>Built for students · Private to your account</p>
+        </div>
+      </footer>
     </main>
   );
 }
