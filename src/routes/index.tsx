@@ -9,7 +9,6 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { RingChart } from "@/components/attendance/RingChart";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
@@ -103,88 +102,37 @@ function Landing() {
 
       {/* Hero */}
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <p className="flex items-center gap-2 text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
-              <Sparkles className="size-3.5" aria-hidden /> Built for students
-            </p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Never lose track of a single class again.
-            </h1>
-            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Attendance Tracker is a clean, subject-wise log for your college semester. Mark every
-              class Present or Absent, watch your percentage update live, and know exactly how many
-              classes you can still afford to miss — all saved privately to your account.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {user ? (
+        <div className="max-w-2xl">
+          <p className="flex items-center gap-2 text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
+            <Sparkles className="size-3.5" aria-hidden /> Built for students
+          </p>
+          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            Never lose track of a single class again.
+          </h1>
+          <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+            Attendance Tracker is a clean, subject-wise log for your college semester. Mark every
+            class Present or Absent, watch your percentage update live, and know exactly how many
+            classes you can still afford to miss — all saved privately to your account.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {user ? (
+              <Button asChild size="lg" className="rounded-none">
+                <Link to="/app">Open your tracker</Link>
+              </Button>
+            ) : (
+              <>
                 <Button asChild size="lg" className="rounded-none">
-                  <Link to="/app">Open your tracker</Link>
+                  <Link to="/auth">Get started — it's free</Link>
                 </Button>
-              ) : (
-                <>
-                  <Button asChild size="lg" className="rounded-none">
-                    <Link to="/auth">Get started — it's free</Link>
-                  </Button>
-                  <Button asChild size="lg" variant="outline" className="rounded-none">
-                    <Link to="/auth">Log in</Link>
-                  </Button>
-                </>
-              )}
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Sign in with your Google account — no passwords to remember.
-            </p>
+                <Button asChild size="lg" variant="outline" className="rounded-none">
+                  <Link to="/auth">Log in</Link>
+                </Button>
+              </>
+            )}
           </div>
-
-          {/* Demo card */}
-          <div className="panel relative border border-border bg-card p-6 sm:p-8">
-            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-              <RingChart
-                size={184}
-                thickness={20}
-                centerLabel="86%"
-                centerSub="OVERALL"
-                slices={[
-                  { value: 86, color: "var(--color-present)", label: "Present" },
-                  { value: 14, color: "var(--color-absent)", label: "Absent" },
-                ]}
-              />
-              <div className="grid w-full grid-cols-2 gap-3">
-                <div className="border border-border bg-surface/70 p-4">
-                  <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
-                    Present
-                  </p>
-                  <p
-                    className="mt-1 font-display text-2xl font-bold tabular-nums"
-                    style={{ color: "var(--color-present)" }}
-                  >
-                    43
-                  </p>
-                </div>
-                <div className="border border-border bg-surface/70 p-4">
-                  <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
-                    Absent
-                  </p>
-                  <p
-                    className="mt-1 font-display text-2xl font-bold tabular-nums"
-                    style={{ color: "var(--color-absent)" }}
-                  >
-                    7
-                  </p>
-                </div>
-                <div className="col-span-2 border border-border bg-surface/70 p-4">
-                  <p className="text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
-                    Classes held
-                  </p>
-                  <p className="mt-1 font-display text-2xl font-bold tabular-nums">50</p>
-                </div>
-              </div>
-            </div>
-            <p className="mt-6 text-center text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
-              A live preview of your dashboard
-            </p>
-          </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Sign in with your Google account — no passwords to remember.
+          </p>
         </div>
       </section>
 
