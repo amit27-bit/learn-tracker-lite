@@ -86,16 +86,7 @@ function Landing() {
               <Button asChild className="rounded-none">
                 <Link to="/app">Open tracker</Link>
               </Button>
-            ) : (
-              <>
-                <Button asChild variant="outline" className="rounded-none">
-                  <Link to="/auth">Log in</Link>
-                </Button>
-                <Button asChild className="rounded-none">
-                  <Link to="/auth">Get started</Link>
-                </Button>
-              </>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
