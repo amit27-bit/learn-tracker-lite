@@ -82,11 +82,6 @@ function Landing() {
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            {user ? (
-              <Button asChild className="rounded-none">
-                <Link to="/app">Open tracker</Link>
-              </Button>
-            ) : null}
           </div>
         </div>
       </header>
