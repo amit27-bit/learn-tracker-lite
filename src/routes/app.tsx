@@ -18,6 +18,7 @@ import {
   saveAttendance,
   setSharing,
 } from "@/lib/attendance-cloud.functions";
+import { isVerified } from "@/lib/verification";
 
 import {
   Select,
@@ -77,8 +78,12 @@ function Tracker() {
     resetAll,
   } = useAttendance();
 
-  const { user } = useSession();
+  const { user, ready } = useSession();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (ready && user && !isVerified(user.id)) navigate({ to: "/auth", replace: true });
+  }, [ready, user, navigate]);
   const queryClient = useQueryClient();
   const load = useServerFn(loadAttendance);
   const save = useServerFn(saveAttendance);
