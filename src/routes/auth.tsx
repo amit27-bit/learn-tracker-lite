@@ -123,9 +123,9 @@ function VerifyPanel() {
   const [error, setError] = useState<string | null>(null);
 
   const meta = (user?.user_metadata ?? {}) as Record<string, string | undefined>;
-  const name = meta.full_name ?? meta.name ?? "—";
-  const email = user?.email ?? meta.email ?? "—";
-  const photo = meta.avatar_url ?? meta.picture ?? null;
+  const name = meta["full_name"] ?? meta["name"] ?? "—";
+  const email = user?.email ?? meta["email"] ?? "—";
+  const photo = meta["avatar_url"] ?? meta["picture"] ?? null;
 
   function toggleTile(id: number) {
     setError(null);
