@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useSession } from "@/hooks/useSession";
-import { isVerified, makeChallenge, type Challenge } from "@/lib/verification";
+import { isVerified, markVerified, makeChallenge, type Challenge } from "@/lib/verification";
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
