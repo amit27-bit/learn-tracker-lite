@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { useSession } from "@/hooks/useSession";
+import { isVerified, makeChallenge, type Challenge } from "@/lib/verification";
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
