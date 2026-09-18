@@ -30,82 +30,91 @@ export type Challenge = {
   tiles: { id: number; glyph: string; label: string; correct: boolean }[];
 };
 
-const SETS = [
+type Item = { glyph: string; label: string };
+type ChallengeSet = { prompt: string; yes: Item[]; no: Item[] };
+
+const item = (glyph: string, label: string): Item => ({ glyph, label });
+
+const SETS: ChallengeSet[] = [
   {
     prompt: "books",
     yes: [
-      ["📘", "blue book"],
-      ["📕", "red book"],
-      ["📗", "green book"],
-      ["📚", "stack of books"],
+      item("📘", "blue book"),
+      item("📕", "red book"),
+      item("📗", "green book"),
+      item("📚", "stack of books"),
     ],
     no: [
-      ["🍎", "apple"],
-      ["🚲", "bicycle"],
-      ["🎧", "headphones"],
-      ["🌧️", "rain"],
-      ["🐱", "cat"],
-      ["⚽", "football"],
+      item("🍎", "apple"),
+      item("🚲", "bicycle"),
+      item("🎧", "headphones"),
+      item("🌧️", "rain"),
+      item("🐱", "cat"),
+      item("⚽", "football"),
     ],
   },
   {
     prompt: "clocks",
     yes: [
-      ["⏰", "alarm clock"],
-      ["🕰️", "mantel clock"],
-      ["⌚", "watch"],
-      ["⏱️", "stopwatch"],
+      item("⏰", "alarm clock"),
+      item("🕰️", "mantel clock"),
+      item("⌚", "watch"),
+      item("⏱️", "stopwatch"),
     ],
     no: [
-      ["🍕", "pizza"],
-      ["🌵", "cactus"],
-      ["🚗", "car"],
-      ["🎸", "guitar"],
-      ["🐟", "fish"],
-      ["🧩", "puzzle"],
+      item("🍕", "pizza"),
+      item("🌵", "cactus"),
+      item("🚗", "car"),
+      item("🎸", "guitar"),
+      item("🐟", "fish"),
+      item("🧩", "puzzle"),
     ],
   },
   {
     prompt: "trees",
     yes: [
-      ["🌳", "tree"],
-      ["🌲", "pine tree"],
-      ["🌴", "palm tree"],
-      ["🎄", "fir tree"],
+      item("🌳", "tree"),
+      item("🌲", "pine tree"),
+      item("🌴", "palm tree"),
+      item("🎄", "fir tree"),
     ],
     no: [
-      ["🔑", "key"],
-      ["📱", "phone"],
-      ["🍔", "burger"],
-      ["🚀", "rocket"],
-      ["🐻", "bear"],
-      ["🎹", "piano"],
+      item("🔑", "key"),
+      item("📱", "phone"),
+      item("🍔", "burger"),
+      item("🚀", "rocket"),
+      item("🐻", "bear"),
+      item("🎹", "piano"),
     ],
   },
 ];
 
 function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
+  const copy = arr.slice();
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    const a = copy[i] as T;
+    const b = copy[j] as T;
+    copy[i] = b;
+    copy[j] = a;
   }
   return copy;
 }
 
 export function makeChallenge(): Challenge {
-  const set = SETS[Math.floor(Math.random() * SETS.length)];
+  const set = SETS[Math.floor(Math.random() * SETS.length)] as ChallengeSet;
   const correctCount = 2 + Math.floor(Math.random() * 2); // 2 or 3
   const picked = [
     ...shuffle(set.yes)
       .slice(0, correctCount)
-      .map(([glyph, label]) => ({ glyph, label, correct: true })),
+      .map((i) => ({ ...i, correct: true })),
     ...shuffle(set.no)
       .slice(0, 9 - correctCount)
-      .map(([glyph, label]) => ({ glyph, label, correct: false })),
+      .map((i) => ({ ...i, correct: false })),
   ];
   return {
     prompt: set.prompt,
     tiles: shuffle(picked).map((t, id) => ({ id, ...t })),
   };
 }
+
