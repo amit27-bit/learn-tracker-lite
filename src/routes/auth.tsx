@@ -49,13 +49,12 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { user, ready } = useSession();
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/app", replace: true });
-    });
-  }, [navigate]);
+    if (ready && user && isVerified(user.id)) navigate({ to: "/app", replace: true });
+  }, [ready, user, navigate]);
 
   async function onGoogle() {
     setBusy(true);
@@ -68,12 +67,15 @@ function AuthPage() {
       }
       if (result.redirected) return;
       toast.success("Signed in with Google.");
-      navigate({ to: "/app", replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Google sign-in failed");
     } finally {
       setBusy(false);
     }
+  }
+
+  if (ready && user && !isVerified(user.id)) {
+    return <VerifyPanel />;
   }
 
   return (
@@ -97,6 +99,150 @@ function AuthPage() {
             onClick={onGoogle}
           >
             <GoogleIcon className="size-4" /> Continue with Google
+          </Button>
+        </div>
+
+        <div className="mt-6 border-t border-border pt-4">
+          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
+            ← Back to home
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function VerifyPanel() {
+  const navigate = useNavigate();
+  const { user } = useSession();
+  const [challenge, setChallenge] = useState<Challenge>(() => makeChallenge());
+  const [picked, setPicked] = useState<number[]>([]);
+  const [notRobot, setNotRobot] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const meta = (user?.user_metadata ?? {}) as Record<string, string | undefined>;
+  const name = meta.full_name ?? meta.name ?? "—";
+  const email = user?.email ?? meta.email ?? "—";
+  const photo = meta.avatar_url ?? meta.picture ?? null;
+
+  function toggleTile(id: number) {
+    setError(null);
+    setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function onConfirm() {
+    if (!user) return;
+    if (!notRobot) {
+      setError("Please tick “I'm not a robot”.");
+      return;
+    }
+    const correct = challenge.tiles.filter((t) => t.correct).map((t) => t.id);
+    const ok =
+      picked.length === correct.length && correct.every((id) => picked.includes(id));
+    if (!ok) {
+      setError("That selection was not quite right. Here is a new set of images.");
+      setChallenge(makeChallenge());
+      setPicked([]);
+      return;
+    }
+    markVerified(user.id);
+    toast.success("Verified. Welcome aboard!");
+    navigate({ to: "/app", replace: true });
+  }
+
+  async function onUseAnother() {
+    await supabase.auth.signOut();
+    setChallenge(makeChallenge());
+    setPicked([]);
+    setNotRobot(false);
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center px-4 py-16">
+      <div className="panel w-full max-w-lg border border-border bg-card p-8">
+        <p className="text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
+          Step 2 of 2 — verification
+        </p>
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight">
+          Confirm it&apos;s really you
+        </h1>
+
+        <div className="mt-5 flex items-center gap-4 border border-border bg-background/60 p-4">
+          {photo ? (
+            <img
+              src={photo}
+              alt={`${name} profile`}
+              referrerPolicy="no-referrer"
+              className="size-14 rounded-full object-cover"
+            />
+          ) : (
+            <div className="flex size-14 items-center justify-center rounded-full bg-muted text-lg font-semibold">
+              {name.slice(0, 1).toUpperCase()}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{name}</p>
+            <p className="truncate text-sm text-muted-foreground">{email}</p>
+            <p className="mt-1 text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
+              From your Google account
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <p className="text-sm font-medium">
+            Select every image that shows{" "}
+            <span className="text-primary">{challenge.prompt}</span>
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {challenge.tiles.map((tile) => {
+              const active = picked.includes(tile.id);
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={tile.label}
+                  onClick={() => toggleTile(tile.id)}
+                  className={`flex aspect-square items-center justify-center border text-3xl transition ${
+                    active
+                      ? "border-primary bg-primary/15 ring-2 ring-primary"
+                      : "border-border bg-background/60 hover:bg-muted"
+                  }`}
+                >
+                  <span aria-hidden="true">{tile.glyph}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <label className="mt-5 flex cursor-pointer items-center gap-3 border border-border bg-background/60 p-3 text-sm">
+          <input
+            type="checkbox"
+            checked={notRobot}
+            onChange={(e) => {
+              setNotRobot(e.target.checked);
+              setError(null);
+            }}
+            className="size-5 accent-[var(--primary)]"
+          />
+          I&apos;m not a robot
+        </label>
+
+        {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button type="button" className="rounded-none" onClick={onConfirm}>
+            Verify and continue
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-none"
+            onClick={onUseAnother}
+          >
+            Use another account
           </Button>
         </div>
 
