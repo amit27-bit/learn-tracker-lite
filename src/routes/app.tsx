@@ -18,6 +18,7 @@ import {
   saveAttendance,
   setSharing,
 } from "@/lib/attendance-cloud.functions";
+import { isVerified } from "@/lib/verification";
 
 import {
   Select,
