@@ -267,12 +267,14 @@ function Tracker() {
                 slices={[
                   { value: overall.present, color: "var(--color-present)", label: "Present" },
                   { value: overall.absent, color: "var(--color-absent)", label: "Absent" },
+                  { value: overall.awaiting, color: "var(--color-warning)", label: "Awaiting" },
                 ]}
               />
             </div>
             <div className="grid grid-cols-2 gap-3 self-center">
               <Stat label="Present" value={String(overall.present)} color="var(--color-present)" />
               <Stat label="Absent" value={String(overall.absent)} color="var(--color-absent)" />
+              <Stat label="Awaiting" value={String(overall.awaiting)} color="var(--color-warning)" />
               <Stat label="Classes held" value={String(held)} />
             </div>
             <div className="self-center">

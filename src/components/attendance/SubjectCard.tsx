@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Minus, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Minus, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import { RingChart } from "./RingChart";
@@ -9,6 +9,7 @@ import { totals, type Category, type Subject } from "@/lib/attendance";
 const CATEGORY_META: Record<Category, { label: string; color: string }> = {
   present: { label: "Present", color: "var(--color-present)" },
   absent: { label: "Absent", color: "var(--color-absent)" },
+  awaiting: { label: "Awaiting", color: "var(--color-warning)" },
 };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -29,6 +30,7 @@ function toLocalInputValue(at: number): string {
 const CATEGORIES: { key: Category; label: string; color: string; icon: typeof Check }[] = [
   { key: "present", label: "Present", color: "var(--color-present)", icon: Check },
   { key: "absent", label: "Absent", color: "var(--color-absent)", icon: X },
+  { key: "awaiting", label: "Awaiting", color: "var(--color-warning)", icon: Clock },
 ];
 
 export function SubjectCard({
@@ -115,6 +117,7 @@ export function SubjectCard({
           slices={[
             { value: subject.present, color: "var(--color-present)", label: "Present" },
             { value: subject.absent, color: "var(--color-absent)", label: "Absent" },
+            { value: subject.awaiting, color: "var(--color-warning)", label: "Awaiting" },
           ]}
         />
 
@@ -188,26 +191,22 @@ export function SubjectCard({
                   key={log.id}
                   className="flex items-center gap-2 border border-border bg-surface/70 px-3 py-1.5"
                 >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSetLogCategory(
-                        subject.id,
-                        log.id,
-                        log.category === "present" ? "absent" : "present",
-                      )
-                    }
-                    title="Switch between present and absent"
-                    className="flex shrink-0 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
-                    aria-label={`Status ${CATEGORY_META[log.category].label}, click to switch`}
+                  <span
+                    className="size-2.5 shrink-0"
+                    style={{ backgroundColor: CATEGORY_META[log.category].color }}
+                    aria-hidden
+                  />
+                  <select
+                    value={log.category}
+                    onChange={(e) => onSetLogCategory(subject.id, log.id, e.target.value as Category)}
+                    title="Change status"
+                    className="shrink-0 cursor-pointer border border-border bg-background px-1 py-0.5 text-sm font-medium text-foreground"
+                    aria-label={`Status for entry in ${subject.name}`}
                   >
-                    <span
-                      className="size-2.5 shrink-0"
-                      style={{ backgroundColor: CATEGORY_META[log.category].color }}
-                      aria-hidden
-                    />
-                    {CATEGORY_META[log.category].label}
-                  </button>
+                    <option value="present">Present</option>
+                    <option value="absent">Absent</option>
+                    <option value="awaiting">Awaiting</option>
+                  </select>
                   {editingLogId === log.id ? (
                     <Input
                       type="datetime-local"
