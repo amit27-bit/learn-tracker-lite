@@ -57,9 +57,10 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
   );
 }
 
-const LOG_CATEGORY_META: Record<"present" | "absent", { label: string; color: string }> = {
+const LOG_CATEGORY_META: Record<"present" | "absent" | "awaiting", { label: string; color: string }> = {
   present: { label: "Present", color: "var(--color-present)" },
   absent: { label: "Absent", color: "var(--color-absent)" },
+  awaiting: { label: "Awaiting", color: "var(--color-warning)" },
 };
 
 const logTimeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -92,11 +93,13 @@ function ReadOnlySubject({ subject }: { subject: Subject }) {
           slices={[
             { value: subject.present, color: "var(--color-present)", label: "Present" },
             { value: subject.absent, color: "var(--color-absent)", label: "Absent" },
+            { value: subject.awaiting ?? 0, color: "var(--color-warning)", label: "Awaiting" },
           ]}
         />
         <div className="grid w-full flex-1 grid-cols-2 gap-3">
           <Stat label="Present" value={String(subject.present)} color="var(--color-present)" />
           <Stat label="Absent" value={String(subject.absent)} color="var(--color-absent)" />
+          <Stat label="Awaiting" value={String(subject.awaiting ?? 0)} color="var(--color-warning)" />
         </div>
       </div>
 
@@ -225,6 +228,7 @@ function SharedView() {
                     slices={[
                       { value: overall.present, color: "var(--color-present)", label: "Present" },
                       { value: overall.absent, color: "var(--color-absent)", label: "Absent" },
+                      { value: overall.awaiting, color: "var(--color-warning)", label: "Awaiting" },
                     ]}
                   />
                 </div>
