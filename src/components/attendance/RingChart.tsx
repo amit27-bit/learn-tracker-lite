@@ -112,16 +112,21 @@ export function RingChart({
       </svg>
 
       {hovered !== null && total > 0 && (
-        <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full border border-border bg-card px-2 py-1 text-xs font-medium whitespace-nowrap text-foreground shadow-md"
-          style={{
-            left: Math.min(Math.max(tip.x, 44), size - 44),
-            top: Math.max(tip.y - 10, 2),
-          }}
-        >
-          {slices[hovered].label} ·{" "}
-          {Math.round((slices[hovered].value / total) * 1000) / 10}%
-        </div>
+        (() => {
+          const slice = slices[hovered];
+          if (!slice) return null;
+          return (
+            <div
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full border border-border bg-card px-2 py-1 text-xs font-medium whitespace-nowrap text-foreground shadow-md"
+              style={{
+                left: Math.min(Math.max(tip.x, 44), size - 44),
+                top: Math.max(tip.y - 10, 2),
+              }}
+            >
+              {slice.label} · {Math.round((slice.value / total) * 1000) / 10}%
+            </div>
+          );
+        })()
       )}
     </div>
   );
