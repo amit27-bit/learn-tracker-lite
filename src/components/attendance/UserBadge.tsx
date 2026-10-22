@@ -8,9 +8,11 @@ function initials(name: string) {
 
 function meta(user: NonNullable<ReturnType<typeof useSession>["user"]>) {
   const m = (user.user_metadata ?? {}) as Record<string, string | undefined>;
+  const email = user.email ?? m["email"] ?? "—";
+  const fallback = email === "—" ? "—" : email.split("@")[0] ?? "—";
   return {
-    name: m["full_name"] ?? m["name"] ?? "—",
-    email: user.email ?? m["email"] ?? "—",
+    name: m["full_name"] ?? m["name"] ?? fallback,
+    email,
     photo: m["avatar_url"] ?? m["picture"] ?? null,
   };
 }
