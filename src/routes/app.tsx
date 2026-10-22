@@ -254,7 +254,6 @@ function Tracker() {
             <Button variant="outline" className="rounded-none" onClick={addSubject}>
               <Plus className="size-4" /> Add subject
             </Button>
-            <UserBadge />
           </div>
         </header>
 
