@@ -9,6 +9,7 @@ import { BarChart } from "@/components/attendance/BarChart";
 import { RingChart } from "@/components/attendance/RingChart";
 import { SubjectCard } from "@/components/attendance/SubjectCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserBadge } from "@/components/attendance/UserBadge";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/integrations/supabase/client";
@@ -250,6 +251,7 @@ function Tracker() {
             <Button variant="outline" className="rounded-none" onClick={addSubject}>
               <Plus className="size-4" /> Add subject
             </Button>
+            <UserBadge />
           </div>
         </header>
 
