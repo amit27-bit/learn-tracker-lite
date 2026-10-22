@@ -178,7 +178,10 @@ function Tracker() {
   const { held, percentage } = totals(overall);
 
   return (
-    <main className="min-h-screen">
+    <main className="relative min-h-screen">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 lg:right-8">
+        <UserBadge />
+      </div>
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
