@@ -184,7 +184,7 @@ function Tracker() {
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+          <div className="pr-16 sm:pr-0">
             <p className="text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
               Personal semester log
             </p>
